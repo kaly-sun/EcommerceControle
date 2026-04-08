@@ -20,7 +20,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/controles")
-@RolesAllowed({"ADMIN", "USER"})
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class ControleResource {
@@ -29,6 +28,7 @@ public class ControleResource {
     ControleService service;
 
     @POST
+    @RolesAllowed("ADM")
     public Response create(ControleDTO dto) {
         try {
             ControleDTOResponse response = service.create(dto);
@@ -44,6 +44,7 @@ public class ControleResource {
 
     @PUT
     @Path("/{id}")
+    @RolesAllowed("ADM")
     public Response update(@PathParam("id") Long id, ControleDTO dto) {
         try {
             ControleDTOResponse response = service.update(id, dto);
@@ -61,6 +62,7 @@ public class ControleResource {
 
     @DELETE
     @Path("/{id}")
+    @RolesAllowed("ADM")
     public Response delete(@PathParam("id") Long id) {
         try {
             service.delete(id);
@@ -74,6 +76,7 @@ public class ControleResource {
 
     @GET
     @Path("/{id}")
+    @RolesAllowed({ "ADM", "USER" })
     public Response findById(@PathParam("id") Long id) {
         ControleDTOResponse response = service.findById(id);
         if (response == null)
@@ -82,6 +85,7 @@ public class ControleResource {
     }
 
     @GET
+    @RolesAllowed({ "ADM", "USER" })
     public Response findAll() {
         List<ControleDTOResponse> list = service.findAll();
         return Response.ok(list).build();
@@ -89,6 +93,7 @@ public class ControleResource {
 
     @GET
     @Path("/search/nome/{nome}")
+    @RolesAllowed({ "ADM", "USER" })
     public Response findByNome(@PathParam("nome") String nome) {
         List<ControleDTOResponse> list = service.findByNome(nome);
         return Response.ok(list).build();
@@ -96,6 +101,7 @@ public class ControleResource {
 
     @GET
     @Path("/search/categoria/{nome}")
+    @RolesAllowed({ "ADM", "USER" })
     public Response findByCategoria(@PathParam("nome") String nome) {
         List<ControleDTOResponse> list = service.findByCategoria(nome);
         return Response.ok(list).build();

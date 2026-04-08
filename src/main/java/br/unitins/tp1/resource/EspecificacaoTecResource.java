@@ -20,7 +20,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/especificacoes")
-@RolesAllowed({"ADMIN", "USER"})
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class EspecificacaoTecResource {
@@ -29,6 +28,7 @@ public class EspecificacaoTecResource {
     EspecificacaoTecService service;
 
     @GET
+    @RolesAllowed({ "ADM", "USER" })
     public Response getAll() {
         List<EspecificacaoTecDTOResponse> list = service.getAll();
         return Response.ok(list).build();
@@ -36,45 +36,42 @@ public class EspecificacaoTecResource {
 
     @GET
     @Path("/{id}")
+    @RolesAllowed({ "ADM", "USER" })
     public Response findById(@PathParam("id") Long id) {
         EspecificacaoTecDTOResponse dto = service.findById(id);
-
         if (dto == null)
-            return Response.status(Response.Status.NOT_FOUND).build(); // ✅ TESTE EXIGE 404
-
+            return Response.status(Response.Status.NOT_FOUND).build();
         return Response.ok(dto).build();
     }
 
     @POST
     @Transactional
+    @RolesAllowed("ADM")
     public Response create(EspecificacaoTecDTO dto) {
         EspecificacaoTecDTOResponse response = service.create(dto);
-        return Response.ok(response).build(); // ✅ TESTE ESPERA 200
+        return Response.ok(response).build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
+    @RolesAllowed("ADM")
     public Response update(@PathParam("id") Long id, EspecificacaoTecDTO dto) {
         EspecificacaoTecDTOResponse response = service.update(id, dto);
-
         if (response == null)
-            return Response.status(Response.Status.NOT_FOUND).build(); // ✅ requerido
-
+            return Response.status(Response.Status.NOT_FOUND).build();
         return Response.ok(response).build();
     }
 
     @DELETE
     @Path("/{id}")
     @Transactional
+    @RolesAllowed("ADM")
     public Response delete(@PathParam("id") Long id) {
-
         EspecificacaoTecDTOResponse existente = service.findById(id);
-
         if (existente == null)
-            return Response.status(Response.Status.NOT_FOUND).build(); // ✅ sem isso o teste falha
-
+            return Response.status(Response.Status.NOT_FOUND).build();
         service.delete(id);
-        return Response.noContent().build(); // ✅ 204
+        return Response.noContent().build();
     }
 }

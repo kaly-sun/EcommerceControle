@@ -15,7 +15,7 @@ import io.restassured.http.ContentType;
 import jakarta.ws.rs.core.Response;
 
 @QuarkusTest
-@TestSecurity(user = "admin", roles = {"ADMIN"})
+@TestSecurity(user = "admin", roles = {"ADM"})
 public class CorResourceTest extends BaseTest {
 
     private static final String COR_PATH = "/cor";

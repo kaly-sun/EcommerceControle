@@ -23,7 +23,7 @@ public class PlataformaResourceTest extends BaseTest {
     private static final String PLATAFORMA_ID_PATH = PLATAFORMA_PATH + "/{id}";
 
     @Test
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     public void testGetAll() {
         given()
             .when().get(PLATAFORMA_PATH)
@@ -34,7 +34,7 @@ public class PlataformaResourceTest extends BaseTest {
     }
 
     @Test
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     public void testFindByIdNotFound() {
         given()
             .when().get(PLATAFORMA_ID_PATH, 9999)
@@ -45,7 +45,7 @@ public class PlataformaResourceTest extends BaseTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     public void testCreatePlataforma() {
 
         PlataformaDTO dto = new PlataformaDTO(
@@ -79,7 +79,7 @@ public class PlataformaResourceTest extends BaseTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     public void testUpdatePlataforma() {
 
         PlataformaDTO original = new PlataformaDTO(
@@ -131,7 +131,7 @@ public class PlataformaResourceTest extends BaseTest {
 
     @Test
     @TestTransaction
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     public void testDeletePlataforma() {
 
         PlataformaDTO dto = new PlataformaDTO(

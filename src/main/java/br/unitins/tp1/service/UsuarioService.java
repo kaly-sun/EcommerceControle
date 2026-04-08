@@ -11,6 +11,6 @@ public interface UsuarioService {
     Usuario findByLogin(String login);
     Usuario findByLoginAndSenha(String login, String senha);
     Usuario findById(Long id);
-    UsuarioResponseDTO create(UsuarioDTO dto); // criar usuario cliente
+    UsuarioResponseDTO create(UsuarioDTO dto); 
 
 }

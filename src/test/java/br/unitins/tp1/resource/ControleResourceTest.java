@@ -27,7 +27,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 
 @QuarkusTest
-@TestSecurity(user = "admin", roles = {"ADMIN"})
+@TestSecurity(user = "admin", roles = {"ADM"})
 public class ControleResourceTest {
 
     private static final String CONTROLE_PATH = "/controles";

@@ -1,20 +1,17 @@
 package br.unitins.tp1.service;
 
 import java.math.BigDecimal;
-import java.util.Base64;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import br.unitins.tp1.dto.EnderecoEntregaResponseDTO;
 import br.unitins.tp1.dto.ItemPedidoDTO;
 import br.unitins.tp1.dto.ItemPedidoResponseDTO;
-import br.unitins.tp1.dto.PagamentoDTO;
+import br.unitins.tp1.dto.PagamentoPedidoDTO;
 import br.unitins.tp1.dto.PagamentoResponseDTO;
 import br.unitins.tp1.dto.PedidoDTO;
 import br.unitins.tp1.dto.PedidoResponseDTO;
 import br.unitins.tp1.exception.ValidationException;
-import br.unitins.tp1.model.CartaoSalvo;
 import br.unitins.tp1.model.Controle;
 import br.unitins.tp1.model.EnderecoEntrega;
 import br.unitins.tp1.model.ItemPedido;
@@ -116,21 +113,9 @@ public class PedidoServiceImpl implements PedidoService {
             );
         }
 
-        Pagamento pagamento = processarPagamento(dto.pagamento(), pedido, usuario, idUsuarioToken);
-
+        Pagamento pagamento = processarPagamento(dto.pagamento(), pedido);
         pagamentoRepository.persist(pagamento);
         pedido.setPagamento(pagamento);
-
-        return toResponseDTO(pedido);
-    }
-
-    @Override
-    @Transactional
-    public PedidoResponseDTO findById(Long idPedido) {
-
-        Pedido pedido = pedidoRepository.findById(idPedido);
-        if (pedido == null)
-            throw ValidationException.of("id", "Pedido não encontrado.");
 
         return toResponseDTO(pedido);
     }
@@ -186,6 +171,17 @@ public class PedidoServiceImpl implements PedidoService {
     }
 
     @Override
+@Transactional
+public PedidoResponseDTO findById(Long idPedido) {
+
+    Pedido pedido = pedidoRepository.findById(idPedido);
+    if (pedido == null)
+        throw ValidationException.of("id", "Pedido não encontrado.");
+
+    return toResponseDTO(pedido);
+}
+
+    @Override
     @Transactional
     public void cancelarSeguro(Long idPedido, Long idUsuario) {
 
@@ -199,52 +195,43 @@ public class PedidoServiceImpl implements PedidoService {
         cancelar(idPedido);
     }
 
-    private Pagamento processarPagamento(
-            PagamentoDTO dto,
-            Pedido pedido,
-            Usuario usuario,
-            Long idUsuarioToken
-    ) {
-        Pagamento pagamento = new Pagamento();
-        pagamento.setPedido(pedido);
-        pagamento.setMetodoPagamento(dto.metodoPagamento().toUpperCase());
-        pagamento.setStatus("PENDENTE");
-        pagamento.setValor(pedido.getTotal());
+   private Pagamento processarPagamento(
+        PagamentoPedidoDTO dto,
+        Pedido pedido
+) {
 
-        switch (pagamento.getMetodoPagamento()) {
+    Pagamento pagamento = new Pagamento();
+    pagamento.setPedido(pedido);
+    pagamento.setMetodoPagamento(dto.metodoPagamento().toUpperCase());
+    pagamento.setStatus("PENDENTE");
+    pagamento.setValor(pedido.getTotal());
 
-            case "PIX" -> pagamento.setCodigoPagamento(null);
+    pagamento.setParcelas(1);
+    pagamento.setValorParcela(pedido.getTotal());
 
-            case "BOLETO" -> {
-                String linha = "34191.79001 01043.510047 91020.150008 1 000000" + pedido.getId();
-                String pdfBase64 = Base64.getEncoder()
-                        .encodeToString(("BOLETO-" + pedido.getId()).getBytes());
-                pagamento.setCodigoPagamento(linha + "|PDF:" + pdfBase64);
-            }
+    switch (pagamento.getMetodoPagamento()) {
 
-            case "CARTAO" -> {
-                if (dto.idCartaoSalvo() != null) {
-
-                    CartaoSalvo cartao =
-                            cartaoSalvoRepository.buscarDoUsuario(dto.idCartaoSalvo(), idUsuarioToken);
-
-                    if (cartao == null)
-                        throw ValidationException.of("cartao", "Cartão inválido.");
-
-                    pagamento.setCodigoPagamento("TRANS-" + UUID.randomUUID());
-                    pagamento.setUltimos4(cartao.getUltimos4());
-                    pagamento.setBandeira(cartao.getBandeira());
-
-                } else {
-                    throw ValidationException.of("cartao", "Informe os dados do cartão.");
-                }
-            }
-
-            default -> throw ValidationException.of("metodo", "Método inválido.");
+        case "PIX" -> {
+            pagamento.setCodigoPagamento(null);
         }
 
-        return pagamento;
+        case "BOLETO" -> {
+            String linha = "34191.79001 01043.510047 91020.150008 1 000000" + pedido.getId();
+            pagamento.setCodigoPagamento(linha);
+        }
+
+        case "CARTAO" -> {
+            pagamento.setCodigoPagamento(null);
+            pagamento.setUltimos4(null);
+            pagamento.setBandeira(null);
+        }
+
+        default -> throw ValidationException.of("metodo", "Método de pagamento inválido.");
     }
+
+    return pagamento;
+}
+
 
     private PedidoResponseDTO toResponseDTO(Pedido pedido) {
 
@@ -261,17 +248,24 @@ public class PedidoServiceImpl implements PedidoService {
 
         Pagamento p = pedido.getPagamento();
 
-        PagamentoResponseDTO pagamentoDTO =
-                new PagamentoResponseDTO(
-                        p.getId(),
-                        p.getMetodoPagamento(),
-                        p.getStatus(),
-                        p.getValor(),
-                        p.getCodigoPagamento(),
-                        p.getDataCriacao(),
-                        p.getUltimos4(),
-                        p.getBandeira()
-                );
+PagamentoResponseDTO pagamentoDTO = null;
+
+if (p != null) {
+    pagamentoDTO = new PagamentoResponseDTO(
+        p.getId(),
+        p.getMetodoPagamento(),
+        p.getStatus(),
+        p.getValor(),
+        p.getParcelas(),
+        p.getValorParcela(),
+        p.getCodigoPagamento(),
+        p.getDataCriacao(),
+        p.getUltimos4(),
+        p.getBandeira()
+    );
+}
+
+
 
         EnderecoEntregaResponseDTO enderecoDTO =
                 pedido.getEnderecoEntrega() != null

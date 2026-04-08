@@ -1,6 +1,7 @@
 package br.unitins.tp1.model;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
@@ -19,18 +20,22 @@ public class Pagamento extends DefaultEntity {
     @JoinColumn(name = "pedido_id", nullable = false)
     private Pedido pedido;
 
+    // ---------------- PAGAMENTO ----------------
+
+    @Column(nullable = false)
+    private Integer parcelas;
+
+    @Column(name = "valor_parcela", precision = 19, scale = 4)
+    private BigDecimal valorParcela;
 
     @Column(name = "metodo_pagamento", length = 30, nullable = false)
     private String metodoPagamento;
 
-
     @Column(name = "status", length = 30)
     private String status;
 
-
     @Column(name = "valor", precision = 19, scale = 4, nullable = false)
     private BigDecimal valor;
-
 
     @Column(name = "codigo_pagamento", columnDefinition = "text")
     private String codigoPagamento;
@@ -38,29 +43,42 @@ public class Pagamento extends DefaultEntity {
     @Column(name = "data_criacao")
     private LocalDateTime dataCriacao;
 
+    // ---------------- CARTÃO ----------------
+
     @Column(name = "ultimos4", length = 4)
-private String ultimos4;
+    private String ultimos4;
 
-@Column(name = "bandeira")
-private String bandeira;
+    @Column(name = "bandeira", length = 20)
+    private String bandeira;
 
-public String getUltimos4() { return ultimos4; }
-public void setUltimos4(String ultimos4) { this.ultimos4 = ultimos4; }
-
-public String getBandeira() { return bandeira; }
-public void setBandeira(String bandeira) { this.bandeira = bandeira; }
-
+    // ---------------- CALLBACK ----------------
 
     @PrePersist
     public void prePersist() {
         if (dataCriacao == null)
             dataCriacao = LocalDateTime.now();
+
+        if (parcelas != null && parcelas > 0 && valorParcela == null) {
+            this.valorParcela = valor.divide(
+                BigDecimal.valueOf(parcelas),
+                2,
+                RoundingMode.HALF_UP
+            );
+        }
     }
 
-    // GETTERS / SETTERS
+    // ---------------- GETTERS / SETTERS ----------------
 
     public Pedido getPedido() { return pedido; }
     public void setPedido(Pedido pedido) { this.pedido = pedido; }
+
+    public Integer getParcelas() { return parcelas; }
+    public void setParcelas(Integer parcelas) { this.parcelas = parcelas; }
+
+    public BigDecimal getValorParcela() { return valorParcela; }
+    public void setValorParcela(BigDecimal valorParcela) {
+        this.valorParcela = valorParcela;
+    }
 
     public String getMetodoPagamento() { return metodoPagamento; }
     public void setMetodoPagamento(String metodoPagamento) {
@@ -82,4 +100,10 @@ public void setBandeira(String bandeira) { this.bandeira = bandeira; }
     public void setDataCriacao(LocalDateTime dataCriacao) {
         this.dataCriacao = dataCriacao;
     }
+
+    public String getUltimos4() { return ultimos4; }
+    public void setUltimos4(String ultimos4) { this.ultimos4 = ultimos4; }
+
+    public String getBandeira() { return bandeira; }
+    public void setBandeira(String bandeira) { this.bandeira = bandeira; }
 }

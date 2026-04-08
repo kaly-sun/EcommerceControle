@@ -20,7 +20,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/modelos")
-@RolesAllowed({"ADMIN", "USER"})
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class ModeloResource {
@@ -29,12 +28,14 @@ public class ModeloResource {
     ModeloService service;
 
     @GET
+    @RolesAllowed({ "ADM", "USER" })
     public List<ModeloDTOResponse> listarTodos() {
         return service.listarTodos();
     }
 
     @GET
     @Path("/{id}")
+    @RolesAllowed({ "ADM", "USER" })
     public Response buscarPorId(@PathParam("id") Long id) {
         ModeloDTOResponse response = service.buscarPorId(id);
         if (response == null)
@@ -42,17 +43,18 @@ public class ModeloResource {
         return Response.ok(response).build();
     }
 
-@POST
-@Transactional
-public Response criar(ModeloDTO dto) {
-    ModeloDTOResponse response = service.criar(dto);
-    return Response.ok(response).build(); // 200
-}
-
+    @POST
+    @Transactional
+    @RolesAllowed("ADM")
+    public Response criar(ModeloDTO dto) {
+        ModeloDTOResponse response = service.criar(dto);
+        return Response.ok(response).build();
+    }
 
     @PUT
     @Path("/{id}")
     @Transactional
+    @RolesAllowed("ADM")
     public Response atualizar(@PathParam("id") Long id, ModeloDTO dto) {
         ModeloDTOResponse response = service.atualizar(id, dto);
         if (response == null)
@@ -63,9 +65,8 @@ public Response criar(ModeloDTO dto) {
     @DELETE
     @Path("/{id}")
     @Transactional
+    @RolesAllowed("ADM")
     public Response deletar(@PathParam("id") Long id) {
-
-        // verificar se existe antes de deletar
         ModeloDTOResponse response = service.buscarPorId(id);
         if (response == null)
             return Response.status(Response.Status.NOT_FOUND).build();

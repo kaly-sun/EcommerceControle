@@ -1,13 +1,14 @@
 package br.unitins.tp1.service;
 
-import io.smallrye.jwt.build.Jwt;
-import jakarta.enterprise.context.ApplicationScoped;
-import br.unitins.tp1.model.Perfil;
-import br.unitins.tp1.model.Usuario;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
+
+import br.unitins.tp1.model.Perfil;
+import br.unitins.tp1.model.Usuario;
+import io.smallrye.jwt.build.Jwt;
+import jakarta.enterprise.context.ApplicationScoped;
 
 @ApplicationScoped
 public class JwtServiceImpl implements JwtService {
@@ -37,7 +38,7 @@ public class JwtServiceImpl implements JwtService {
         Set<String> roles = new HashSet<>();
         roles.add(perfil.name()); 
 
-        return Jwt.issuer("albuns-jwt")
+        return Jwt.issuer("unitins")
                 .subject(login)
                 .upn(login)
                 .groups(roles)

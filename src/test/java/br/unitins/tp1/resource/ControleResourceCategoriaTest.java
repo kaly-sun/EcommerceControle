@@ -8,7 +8,7 @@ import io.quarkus.test.security.TestSecurity;
 import static io.restassured.RestAssured.given;
 
 @QuarkusTest
-@TestSecurity(user = "admin", roles = {"ADMIN"})
+@TestSecurity(user = "admin", roles = {"ADM"})
 public class ControleResourceCategoriaTest {
 
     @Test

@@ -20,9 +20,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/cor")
-@RolesAllowed({"ADMIN", "USER"})
-@Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
 public class CorResource {
 
     @Inject
@@ -30,57 +29,49 @@ public class CorResource {
 
     @POST
     @Transactional
+    @RolesAllowed("ADM")
     public Response insert(CorDTO dto) {
         CorDTOResponse response = service.insert(dto);
-        return Response.ok(response).build(); // 200
+        return Response.ok(response).build();
     }
 
     @PUT
     @Path("/{id}")
     @Transactional
+    @RolesAllowed("ADM")
     public Response update(@PathParam("id") Long id, CorDTO dto) {
-
         CorDTOResponse response = service.update(id, dto);
-
-        if (response == null) {
+        if (response == null)
             return Response.status(Response.Status.NOT_FOUND).build();
-        }
-
-        return Response.ok(response).build(); // 200
+        return Response.ok(response).build();
     }
 
-@DELETE
-@Path("/{id}")
-@Transactional
-public Response delete(@PathParam("id") Long id) {
-
-    CorDTOResponse existente = service.findById(id);
-
-    if (existente == null) {
-        return Response.status(Response.Status.NOT_FOUND).build();
+    @DELETE
+    @Path("/{id}")
+    @Transactional
+    @RolesAllowed("ADM")
+    public Response delete(@PathParam("id") Long id) {
+        CorDTOResponse existente = service.findById(id);
+        if (existente == null)
+            return Response.status(Response.Status.NOT_FOUND).build();
+        service.delete(id);
+        return Response.noContent().build();
     }
-
-    service.delete(id);
-
-    return Response.noContent().build();
-}
 
     @GET
     @Path("/{id}")
+    @RolesAllowed({ "ADM", "USER" })
     public Response findById(@PathParam("id") Long id) {
-
         CorDTOResponse dto = service.findById(id);
-
-        if (dto == null) {
+        if (dto == null)
             return Response.status(Response.Status.NOT_FOUND).build();
-        }
-
-        return Response.ok(dto).build(); 
+        return Response.ok(dto).build();
     }
 
     @GET
+    @RolesAllowed({ "ADM", "USER" })
     public Response findAll() {
         List<CorDTOResponse> list = service.findAll();
-        return Response.ok(list).build(); 
+        return Response.ok(list).build();
     }
 }

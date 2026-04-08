@@ -14,7 +14,6 @@ public record UsuarioResponseDTO(Long id, String login, String senha, String nom
             usuario.getNome(),
             usuario.getEmail(),
             usuario.getTelefone())
-            //usuario.getPerfil())
             ;
     }
     

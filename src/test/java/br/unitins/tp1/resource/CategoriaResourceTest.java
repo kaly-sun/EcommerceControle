@@ -41,7 +41,7 @@ public class CategoriaResourceTest extends BaseTest {
     }
 
     @Test
-    @TestSecurity(user = "admin", roles = {"ADMIN"})
+    @TestSecurity(user = "admin", roles = {"ADM"})
     @TestTransaction
     public void testCreateCategoria() {
 
@@ -59,7 +59,7 @@ public class CategoriaResourceTest extends BaseTest {
     }
 
     @Test
-    @TestSecurity(user = "admin", roles = {"ADMIN"})
+    @TestSecurity(user = "admin", roles = {"ADM"})
     @TestTransaction
     public void testUpdateCategoria() {
 
@@ -87,7 +87,7 @@ public class CategoriaResourceTest extends BaseTest {
     }
 
     @Test
-    @TestSecurity(user = "admin", roles = {"ADMIN"})
+    @TestSecurity(user = "admin", roles = {"ADM"})
     @TestTransaction
     public void testDeleteCategoria() {
 
@@ -116,7 +116,7 @@ public class CategoriaResourceTest extends BaseTest {
     }
 
     @Test
-    @TestSecurity(user = "admin", roles = {"ADMIN"})
+    @TestSecurity(user = "admin", roles = {"ADM"})
     @TestTransaction
     public void testFindByNome() {
 

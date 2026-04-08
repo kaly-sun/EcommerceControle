@@ -34,17 +34,15 @@ public class Pedido extends DefaultEntity {
     @JoinColumn(name = "endereco_entrega_id")
     private EnderecoEntrega enderecoEntrega;
 
-   
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemPedido> itens = new ArrayList<>();
 
+    // REFERÊNCIA AO PAGAMENTO, mas todos os dados do cartão ficam na entidade Pagamento
     @OneToOne(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Pagamento pagamento;
 
-
     @Column(name = "observacao", length = 1000)
     private String observacao;
-
 
     @Column(name = "status", length = 30, nullable = false)
     private String status = "CRIADO";
@@ -62,6 +60,7 @@ public class Pedido extends DefaultEntity {
         }
     }
 
+    // ---------------- GETTERS / SETTERS ----------------
 
     public LocalDateTime getDataCriacao() {
         return dataCriacao;
@@ -119,6 +118,7 @@ public class Pedido extends DefaultEntity {
         this.status = status;
     }
 
+    // ---------------- MÉTODOS AUXILIARES ----------------
 
     public void addItem(ItemPedido item) {
         if (item == null) return;

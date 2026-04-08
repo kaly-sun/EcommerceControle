@@ -22,10 +22,11 @@ public class Marca extends DefaultEntity {
 
     private String siteOficial;
 
+    @Column(columnDefinition = "TEXT")
     private String logo;
 
     @OneToMany(mappedBy = "marca")
-    @JsonIgnore 
+    @JsonIgnore
     private List<Controle> controles;
 
     public Marca() {}

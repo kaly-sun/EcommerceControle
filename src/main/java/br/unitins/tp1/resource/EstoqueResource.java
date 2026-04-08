@@ -2,6 +2,7 @@ package br.unitins.tp1.resource;
 
 import br.unitins.tp1.dto.EstoqueUpdateDTO;
 import br.unitins.tp1.service.EstoqueService;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -21,19 +22,15 @@ public class EstoqueResource {
 
     @GET
     @Path("/{idControle}")
+    @RolesAllowed({ "ADM", "USER" })
     public Integer consultar(@PathParam("idControle") Long id) {
         return estoqueService.consultarEstoque(id);
     }
 
     @PUT
     @Path("/adicionar/{idControle}")
+    @RolesAllowed("ADM")
     public void adicionar(@PathParam("idControle") Long id, EstoqueUpdateDTO dto) {
         estoqueService.adicionarEstoque(id, dto.quantidade());
-    }
-
-    @PUT
-    @Path("/debitar/{idControle}")
-    public void debitar(@PathParam("idControle") Long id, EstoqueUpdateDTO dto) {
-        estoqueService.debitarEstoque(id, dto.quantidade());
     }
 }

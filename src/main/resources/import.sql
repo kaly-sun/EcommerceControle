@@ -168,15 +168,16 @@ SELECT setval('cor_id_seq', 10, true);
 -- senha plaintext: 123456
 -- hash: +RMra81+PVL2HQWuh7xAkSohHzzzq62hw4zuaEpFHXbE0+pX+fzwOpTqmmuDA19zusgadv4fnMnHqLd2S32aXQ==
 
-INSERT INTO usuario (id, nome, login, senha, perfil, datacadastro, dataalteracao) VALUES
-(1, 'Maximoff', 'admin',
- '+RMra81+PVL2HQWuh7xAkSohHzzzq62hw4zuaEpFHXbE0+pX+fzwOpTqmmuDA19zusgadv4fnMnHqLd2S32aXQ==',
- 1, now(), now()),  -- ADM
+--(2, 'Hirai', 'user',
+-- '+RMra81+PVL2HQWuh7xAkSohHzzzq62hw4zuaEpFHXbE0+pX+fzwOpTqmmuDA19zusgadv4fnMnHqLd2S32aXQ==',
+-- 2, now(), now()),  -- USER
 
-(2, 'Hirai', 'user',
- '+RMra81+PVL2HQWuh7xAkSohHzzzq62hw4zuaEpFHXbE0+pX+fzwOpTqmmuDA19zusgadv4fnMnHqLd2S32aXQ==',
- 2, now(), now()),  -- USER
+--(3, 'Minatozaki', 'user2',
+-- '+RMra81+PVL2HQWuh7xAkSohHzzzq62hw4zuaEpFHXbE0+pX+fzwOpTqmmuDA19zusgadv4fnMnHqLd2S32aXQ==',
+-- 2, now(), now());  -- USER 2 (NOVO)
 
-(3, 'Minatozaki', 'user2',
- '+RMra81+PVL2HQWuh7xAkSohHzzzq62hw4zuaEpFHXbE0+pX+fzwOpTqmmuDA19zusgadv4fnMnHqLd2S32aXQ==',
- 2, now(), now());  -- USER 2 (NOVO)
+INSERT INTO usuario (perfil, dataalteracao, datacadastro, email, login, nome, senha, telefone) VALUES ('ADM', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'admin@email.com', 'admin', 'Kay', '+RMra81+PVL2HQWuh7xAkSohHzzzq62hw4zuaEpFHXbE0+pX+fzwOpTqmmuDA19zusgadv4fnMnHqLd2S32aXQ==', 11999999999);
+
+INSERT INTO usuario (perfil, dataalteracao, datacadastro, email, login, nome, senha, telefone) VALUES ('USER', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'user@email.com', 'user', 'Kay', '+RMra81+PVL2HQWuh7xAkSohHzzzq62hw4zuaEpFHXbE0+pX+fzwOpTqmmuDA19zusgadv4fnMnHqLd2S32aXQ==', 11999899999);
+
+

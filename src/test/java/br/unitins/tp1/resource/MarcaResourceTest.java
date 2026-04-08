@@ -23,7 +23,7 @@ public class MarcaResourceTest extends BaseTest {
     private static final String MARCA_SEARCH_PATH = MARCA_PATH + "/search/{nome}";
 
     @Test
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     public void testGetAll() {
         given()
         .when()
@@ -34,7 +34,7 @@ public class MarcaResourceTest extends BaseTest {
     }
 
     @Test
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     public void testFindByIdNotFound() {
         given()
         .when()
@@ -44,7 +44,7 @@ public class MarcaResourceTest extends BaseTest {
     }
 
     @Test
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     @TestTransaction
     public void testCreateMarca() {
 
@@ -72,7 +72,7 @@ public class MarcaResourceTest extends BaseTest {
     }
 
     @Test
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     @TestTransaction
     public void testUpdateMarca() {
 
@@ -116,7 +116,7 @@ public class MarcaResourceTest extends BaseTest {
     }
 
     @Test
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     @TestTransaction
     public void testDeleteMarca() {
 
@@ -153,7 +153,7 @@ public class MarcaResourceTest extends BaseTest {
     }
 
     @Test
-    @TestSecurity(user = "test-admin", roles = "ADMIN")
+    @TestSecurity(user = "test-admin", roles = "ADM")
     @TestTransaction
     public void testFindByNome() {
 

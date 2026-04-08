@@ -7,10 +7,8 @@ import jakarta.validation.constraints.NotNull;
 
 public record PedidoDTO(
 
-
-
-   Long idEnderecoEntrega,
-   EnderecoEntregaDTO endereco,
+    Long idEnderecoEntrega,
+    EnderecoEntregaDTO endereco,
 
     String observacao,
 
@@ -18,5 +16,6 @@ public record PedidoDTO(
     List<ItemPedidoDTO> itens,
 
     @NotNull
-    PagamentoDTO pagamento
+    PagamentoPedidoDTO pagamento   
+
 ) {}

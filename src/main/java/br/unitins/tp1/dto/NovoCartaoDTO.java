@@ -7,4 +7,6 @@ public record NovoCartaoDTO(
     @NotBlank String numero,
     @NotBlank String validade,
     @NotBlank String bandeira
+
+    
 ) {}

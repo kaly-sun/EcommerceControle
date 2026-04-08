@@ -20,7 +20,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/marcas")
-@RolesAllowed({ "ADMIN", "USER" })
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public class MarcaResource {
@@ -31,12 +30,14 @@ public class MarcaResource {
     private static final Logger LOG = Logger.getLogger(MarcaResource.class);
 
     @GET
+    @RolesAllowed({ "ADM", "USER" })
     public Response listarTodos() {
         return Response.ok(service.listarTodos()).build();
     }
 
     @GET
     @Path("/{id}")
+    @RolesAllowed({ "ADM", "USER" })
     public Response buscarPorId(@PathParam("id") Long id) {
         MarcaDTOResponse dto = service.buscarPorId(id);
         if (dto == null) {
@@ -47,12 +48,14 @@ public class MarcaResource {
 
     @GET
     @Path("/search/{nome}")
+    @RolesAllowed({ "ADM", "USER" })
     public Response buscarPorNome(@PathParam("nome") String nome) {
         return Response.ok(service.buscarPorNome(nome)).build();
     }
 
     @POST
     @Transactional
+    @RolesAllowed("ADM")
     public Response criar(MarcaDTO dto) {
         try {
             MarcaDTOResponse response = service.criar(dto);
@@ -66,6 +69,7 @@ public class MarcaResource {
     @PUT
     @Path("/{id}")
     @Transactional
+    @RolesAllowed("ADM")
     public Response atualizar(@PathParam("id") Long id, MarcaDTO dto) {
         MarcaDTOResponse response = service.atualizar(id, dto);
         if (response == null) {
@@ -77,6 +81,7 @@ public class MarcaResource {
     @DELETE
     @Path("/{id}")
     @Transactional
+    @RolesAllowed("ADM")
     public Response deletar(@PathParam("id") Long id) {
         MarcaDTOResponse existente = service.buscarPorId(id);
         if (existente == null) {

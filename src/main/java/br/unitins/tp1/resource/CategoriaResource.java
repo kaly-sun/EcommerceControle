@@ -50,7 +50,7 @@ public class CategoriaResource {
 
     @POST
     @Transactional
-    @RolesAllowed({"ADMIN"})
+    @RolesAllowed({"ADM"})
     public CategoriaDTOResponse create(CategoriaDTO dto) {
         return service.create(dto);
     }
@@ -58,7 +58,7 @@ public class CategoriaResource {
     @PUT
     @Path("/{id}")
     @Transactional
-    @RolesAllowed({"ADMIN"})
+    @RolesAllowed({"ADM"})
     public CategoriaDTOResponse update(@PathParam("id") Long id, CategoriaDTO dto) {
         return service.update(id, dto);
     }
@@ -66,7 +66,7 @@ public class CategoriaResource {
     @DELETE
     @Path("/{id}")
     @Transactional
-    @RolesAllowed({"ADMIN"})
+    @RolesAllowed({"ADM"})
     public void delete(@PathParam("id") Long id) {
         service.delete(id);
     }

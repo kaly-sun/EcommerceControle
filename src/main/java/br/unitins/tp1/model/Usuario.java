@@ -2,19 +2,27 @@ package br.unitins.tp1.model;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 @Entity
 public class Usuario extends DefaultEntity {
 
     private String nome;
 
-    @Column(unique = true)
+    @Column(unique = true, nullable = false)
     private String login;
+
+    @Column(nullable = false)
     private String senha;
+
+    @Column(nullable = false)
     private String email;
+
     private String telefone;
-    
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Perfil perfil;
 
     public String getNome() {
@@ -64,6 +72,4 @@ public class Usuario extends DefaultEntity {
     public void setTelefone(String telefone) {
         this.telefone = telefone;
     }
-
-
 }

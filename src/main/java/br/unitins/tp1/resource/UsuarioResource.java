@@ -29,7 +29,7 @@ import jakarta.ws.rs.core.Response.Status;
 public class UsuarioResource {
 
     @Inject
-JsonWebToken jwt;
+    JsonWebToken jwt;
 
     private static final Logger LOG = Logger.getLogger(UsuarioResource.class);
 

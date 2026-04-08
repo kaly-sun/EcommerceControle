@@ -12,8 +12,6 @@ public record PedidoResponseDTO(
     String status,
     String observacao,
 
-    /*Long idUsuario,*/
-
     EnderecoEntregaResponseDTO endereco,
 
     List<ItemPedidoResponseDTO> itens,

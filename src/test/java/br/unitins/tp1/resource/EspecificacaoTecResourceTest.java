@@ -14,7 +14,7 @@ import io.restassured.http.ContentType;
 import jakarta.ws.rs.core.Response;
 
 @QuarkusTest
-@TestSecurity(user = "admin", roles = {"ADMIN"})
+@TestSecurity(user = "admin", roles = {"ADM"})
 public class EspecificacaoTecResourceTest extends BaseTest {
 
     private static final String ESPEC_PATH = "/especificacoes";

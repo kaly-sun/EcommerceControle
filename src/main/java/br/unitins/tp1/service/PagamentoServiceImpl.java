@@ -2,8 +2,10 @@ package br.unitins.tp1.service;
 
 import java.math.BigDecimal;
 import java.util.Base64;
+import java.util.List;
 import java.util.UUID;
 
+import br.unitins.tp1.dto.PagamentoDTO;
 import br.unitins.tp1.dto.PagamentoResponseDTO;
 import br.unitins.tp1.exception.ValidationException;
 import br.unitins.tp1.model.Pagamento;
@@ -27,8 +29,8 @@ public class PagamentoServiceImpl implements PagamentoService {
     @Inject
     PaymentGatewayFake gateway;
 
-
     @Override
+    @Transactional
     public PagamentoResponseDTO findByIdSeguro(Long idPagamento, Long idUsuarioToken, boolean isAdmin) {
 
         Pagamento p = pagamentoRepository.findById(idPagamento);
@@ -41,50 +43,62 @@ public class PagamentoServiceImpl implements PagamentoService {
         return toDTO(p);
     }
 
-    // ---------------- GERAR PIX (SEGURO) ----------------
+   @Override
+@Transactional
+public PagamentoResponseDTO pagarComCartaoSeguro(
+        Long idPedido,
+        PagamentoDTO dto,
+        Long idUsuarioToken,
+        boolean isAdmin
+) {
 
-    @Override
-    @Transactional
-    public PagamentoResponseDTO gerarPixParaPedidoSeguro(Long idPedido, Long idUsuarioToken, boolean isAdmin) {
+    Pedido pedido = pedidoRepository.findById(idPedido);
+    if (pedido == null)
+        throw ValidationException.of("pedido", "Pedido não encontrado.");
 
-        Pedido pedido = pedidoRepository.findById(idPedido);
-        if (pedido == null)
-            throw ValidationException.of("pedido", "Pedido não encontrado.");
+    if (!isAdmin && !pedido.getUsuario().getId().equals(idUsuarioToken))
+        throw ValidationException.of("acesso", "Acesso negado.");
 
-        if (!isAdmin && !pedido.getUsuario().getId().equals(idUsuarioToken))
-            throw ValidationException.of("acesso", "Você não pode gerar PIX para pedido de outro usuário.");
+    Pagamento pagamento = pedido.getPagamento();
+    if (pagamento == null)
+        throw ValidationException.of("pagamento", "Pedido não possui pagamento.");
 
-        Pagamento pagamento = pedido.getPagamento();
+    if (!"CARTAO".equalsIgnoreCase(pagamento.getMetodoPagamento()))
+        throw ValidationException.of("metodo", "Pagamento não é cartão.");
 
-        if (!"PIX".equalsIgnoreCase(pagamento.getMetodoPagamento()))
-            throw ValidationException.of("metodo", "Pagamento não é do tipo PIX.");
 
-        if (pagamento.getCodigoPagamento() != null)
-            throw ValidationException.of("pix", "PIX já foi gerado.");
+    if (dto.parcelas() == null || dto.parcelas() < 1 || dto.parcelas() > 12)
+        throw ValidationException.of("parcelas", "Cartão permite de 1 a 12 parcelas.");
 
-        // gera copia e cola
-        String txid = UUID.randomUUID().toString().replace("-", "");
-        BigDecimal valor = pagamento.getValor();
+    if (dto.numeroCartao() == null || !dto.numeroCartao().matches("\\d{13,19}"))
+        throw ValidationException.of("numeroCartao", "Número do cartão inválido.");
 
-        String copiaCola = gerarCodigoCopiaCola(txid, valor, pedido.getId());
-        String qr = gerarQrCodeFakeBase64(copiaCola);
+    if (dto.nomeImpresso() == null || dto.nomeImpresso().isBlank())
+        throw ValidationException.of("nomeTitular", "Nome do titular é obrigatório.");
 
-        pagamento.setCodigoPagamento(copiaCola);
-        pagamento.setStatus("PENDENTE");
+    if (dto.validade() == null || !dto.validade().matches("\\d{2}/\\d{2}"))
+        throw ValidationException.of("validade", "Validade deve estar no formato MM/YY.");
 
-        return new PagamentoResponseDTO(
-                pagamento.getId(),
-                pagamento.getMetodoPagamento(),
-                pagamento.getStatus(),
-                pagamento.getValor(),
-                copiaCola,
-                pagamento.getDataCriacao(),
-                pagamento.getUltimos4(),
-                pagamento.getBandeira()
-        );
-    }
 
-    // ---------------- SOLICITAR CONFIRMAÇÃO (não aprova aqui!) ----------------
+    pagamento.setParcelas(dto.parcelas());
+    pagamento.setValorParcela(
+        pagamento.getValor()
+            .divide(BigDecimal.valueOf(dto.parcelas()), 2, BigDecimal.ROUND_HALF_UP)
+    );
+
+    pagamento.setUltimos4(
+        dto.numeroCartao().substring(dto.numeroCartao().length() - 4)
+    );
+
+    pagamento.setBandeira("VISA"); 
+    pagamento.setStatus("PENDENTE");
+
+    pagamentoRepository.persist(pagamento);
+
+    return toDTO(pagamento);
+}
+
+
 
     @Override
     @Transactional
@@ -105,40 +119,134 @@ public class PagamentoServiceImpl implements PagamentoService {
         if ("REJEITADO".equalsIgnoreCase(p.getStatus()))
             throw ValidationException.of("status", "Pagamento já foi rejeitado.");
 
-        // NÃO CONFIRMA AQUI!!
-        // agendado automaticamente pelo scheduler
         p.setStatus("PENDENTE");
     }
 
-    // ---------------- AUXILIARES PRIVADOS ----------------
+    @Override
+@Transactional
+public PagamentoResponseDTO gerarPixParaPedidoSeguro(
+        Long idPedido,
+        Long idUsuarioToken,
+        boolean isAdmin
+) {
+
+    Pedido pedido = pedidoRepository.findById(idPedido);
+    if (pedido == null)
+        throw ValidationException.of("pedido", "Pedido não encontrado.");
+
+    if (!isAdmin && !pedido.getUsuario().getId().equals(idUsuarioToken))
+        throw ValidationException.of(
+            "acesso",
+            "Você não pode gerar PIX para pedido de outro usuário."
+        );
+
+    Pagamento pagamento = pedido.getPagamento();
+    if (pagamento == null)
+        throw ValidationException.of(
+            "pagamento",
+            "Pedido não possui pagamento associado."
+        );
+
+    if (!"PIX".equalsIgnoreCase(pagamento.getMetodoPagamento()))
+        throw ValidationException.of(
+            "metodo",
+            "Pagamento não é do tipo PIX."
+        );
+
+    if (pagamento.getCodigoPagamento() != null)
+        throw ValidationException.of(
+            "pix",
+            "PIX já foi gerado."
+        );
+
+    pagamento.setParcelas(1);
+    pagamento.setValorParcela(pagamento.getValor());
+
+    String txid = UUID.randomUUID().toString().replace("-", "");
+    String copiaCola = gerarCodigoCopiaCola(
+        txid,
+        pagamento.getValor(),
+        pedido.getId()
+    );
+
+    pagamento.setCodigoPagamento(copiaCola);
+    pagamento.setStatus("PENDENTE");
+
+    return toDTO(pagamento);
+}
+
+    private void validarParcelas(String metodo, Integer parcelas) {
+
+        if (parcelas == null || parcelas < 1)
+            throw ValidationException.of("parcelas", "Número de parcelas inválido.");
+
+        if ("PIX".equalsIgnoreCase(metodo) && parcelas != 1)
+            throw ValidationException.of("parcelas", "PIX não permite parcelamento.");
+
+        if ("CARTAO".equalsIgnoreCase(metodo) && parcelas > 12)
+            throw ValidationException.of("parcelas", "Cartão permite no máximo 12 parcelas.");
+    }
 
     private PagamentoResponseDTO toDTO(Pagamento p) {
         return new PagamentoResponseDTO(
-                p.getId(),
-                p.getMetodoPagamento(),
-                p.getStatus(),
-                p.getValor(),
-                p.getCodigoPagamento(),
-                p.getDataCriacao(),
-                p.getUltimos4(),
-                p.getBandeira()
+            p.getId(),
+            p.getMetodoPagamento(),
+            p.getStatus(),
+            p.getValor(),
+            p.getParcelas(),
+            p.getValorParcela(),
+            p.getCodigoPagamento(),
+            p.getDataCriacao(),
+            p.getUltimos4(),
+            p.getBandeira()
         );
     }
 
-    private String gerarCodigoCopiaCola(String txid, BigDecimal valor, Long idPedido) {
-        return "00020126360014BR.GOV.BCB.PIX"
-             + "01" + String.format("%02d", txid.length()) + txid
-             + "52040000"
-             + "5303986"
-             + "54" + String.format("%02d", valor.toPlainString().length()) + valor
-             + "5802BR"
-             + "6009SAO PAULO"
-             + "62070503***"
-             + "6304ABCD"
-             + "-PEDIDO-" + idPedido;
-    }
+private String gerarQrCodeFakeBase64(String copiaCola) {
+    return Base64.getEncoder().encodeToString(copiaCola.getBytes());
+}
 
-    private String gerarQrCodeFakeBase64(String copiaCola) {
-        return Base64.getEncoder().encodeToString(copiaCola.getBytes());
+    @Override
+    @Transactional
+    public void processarPagamentosPendentes() {
+
+        List<Pagamento> pendentes = pagamentoRepository.findByStatus("PENDENTE");
+
+        for (Pagamento p : pendentes) {
+
+            boolean aprovado = gateway.processarPagamento(
+                p.getMetodoPagamento(),
+                p.getId()
+            );
+
+            if (aprovado) {
+                p.setStatus("APROVADO");
+                p.getPedido().setStatus("PAGO");
+            } else {
+                p.setStatus("REJEITADO");
+                p.getPedido().setStatus("CANCELADO");
+        
+        }
+
+        
+        }
+    
     }
+    private String gerarCodigoCopiaCola(
+        String txid,
+        BigDecimal valor,
+        Long idPedido
+) {
+    return "00020126360014BR.GOV.BCB.PIX"
+         + "01" + String.format("%02d", txid.length()) + txid
+         + "52040000"
+         + "5303986"
+         + "54" + String.format("%02d", valor.toPlainString().length()) + valor
+         + "5802BR"
+         + "6009SAO PAULO"
+         + "62070503***"
+         + "6304ABCD"
+         + "-PEDIDO-" + idPedido;
+}
+
 }

@@ -19,7 +19,6 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 @Path("/plataformas")
-@RolesAllowed({"ADMIN", "USER"})
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class PlataformaResource {
@@ -28,6 +27,7 @@ public class PlataformaResource {
     PlataformaService service;
 
     @GET
+    @RolesAllowed({ "ADM", "USER" })
     public Response getAll() {
         List<PlataformaDTOResponse> lista = service.getAll();
         return Response.ok(lista).build();
@@ -35,6 +35,7 @@ public class PlataformaResource {
 
     @GET
     @Path("/{id}")
+    @RolesAllowed({ "ADM", "USER" })
     public Response findById(@PathParam("id") Long id) {
         PlataformaDTOResponse response = service.findById(id);
         if (response == null) {
@@ -45,12 +46,14 @@ public class PlataformaResource {
 
     @GET
     @Path("/search/{nome}")
+    @RolesAllowed({ "ADM", "USER" })
     public Response findByNome(@PathParam("nome") String nome) {
         List<PlataformaDTOResponse> lista = service.findByNome(nome);
         return Response.ok(lista).build();
     }
 
     @POST
+    @RolesAllowed("ADM")
     public Response create(PlataformaDTO dto) {
         if (dto == null) {
             return Response.status(Response.Status.BAD_REQUEST).build();
@@ -61,6 +64,7 @@ public class PlataformaResource {
 
     @PUT
     @Path("/{id}")
+    @RolesAllowed("ADM")
     public Response update(@PathParam("id") Long id, PlataformaDTO dto) {
         if (dto == null) {
             return Response.status(Response.Status.BAD_REQUEST).build();
@@ -74,8 +78,13 @@ public class PlataformaResource {
 
     @DELETE
     @Path("/{id}")
+    @RolesAllowed("ADM")
     public Response delete(@PathParam("id") Long id) {
+        PlataformaDTOResponse existente = service.findById(id);
+        if (existente == null) {
+            return Response.status(Response.Status.NOT_FOUND).build();
+        }
         service.delete(id);
-        return Response.status(Response.Status.NO_CONTENT).build();
+        return Response.noContent().build();
     }
 }
