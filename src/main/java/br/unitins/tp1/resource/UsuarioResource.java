@@ -93,7 +93,6 @@ public class UsuarioResource {
         return Response.ok(UsuarioResponseDTO.valueOf(u)).build();
     }
 
-    // ---------------- BUSCAR POR LOGIN + SENHA (ADM / DEBUG) ----------------
 
     @GET
     @Path("/find/auth")

@@ -1,0 +1,36 @@
+@startuml
+
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Gestor da ASMOSUL" as Gestor
+
+rectangle "Sistema de Análise e Gestão Administrativa - ASMOSUL" {
+
+  usecase "Visualizar painel\nde indicadores" as UC1
+  usecase "Filtrar indicadores\npor período" as UC2
+  usecase "Acompanhar evolução\ndos indicadores" as UC3
+  usecase "Gerar relatório\nde atendimentos" as UC4
+  usecase "Gerar relatório\nde desempenho" as UC5
+  usecase "Exportar relatório" as UC6
+  usecase "Consultar histórico\nde ações" as UC7
+  usecase "Registrar ocorrência\nadministrativa" as UC8
+  usecase "Monitorar pendências\ne alertas" as UC9
+
+}
+
+Gestor --> UC1
+Gestor --> UC2
+Gestor --> UC3
+Gestor --> UC4
+Gestor --> UC5
+Gestor --> UC6
+Gestor --> UC7
+Gestor --> UC8
+Gestor --> UC9
+
+UC2 .> UC1 : <<extend>>
+UC6 .> UC4 : <<include>>
+UC6 .> UC5 : <<include>>
+
+@enduml
