@@ -26,6 +26,19 @@ public class EspecificacaoTecServiceImpl implements EspecificacaoTecService {
     }
 
     @Override
+    public List<EspecificacaoTecDTOResponse> getAll(int page, int pageSize, String material) {
+        return repository.findPaginated(page, pageSize, material)
+                .stream()
+                .map(EspecificacaoTecDTOResponse::valueOf)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public long count(String material) {
+        return repository.countByMaterial(material);
+    }
+
+    @Override
     public EspecificacaoTecDTOResponse findById(Long id) {
         EspecificacaoTecnica e = repository.findById(id);
         return (e != null) ? EspecificacaoTecDTOResponse.valueOf(e) : null;

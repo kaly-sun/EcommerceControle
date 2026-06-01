@@ -11,6 +11,9 @@ public class Cor extends DefaultEntity {
 
     private String descricao;
 
+    @Column(length = 7)
+    private String codigoHex;
+
     public Cor() {}
 
     public Cor(String nome, String descricao) {
@@ -23,4 +26,7 @@ public class Cor extends DefaultEntity {
 
     public String getDescricao() { return descricao; }
     public void setDescricao(String descricao) { this.descricao = descricao; }
+
+    public String getCodigoHex() { return codigoHex; }
+    public void setCodigoHex(String codigoHex) { this.codigoHex = codigoHex; }
 }

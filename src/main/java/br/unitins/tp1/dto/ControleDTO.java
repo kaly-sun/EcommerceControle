@@ -47,4 +47,6 @@ public record ControleDTO(
     )
     List<Long> idsCategorias
 
+    // Imagens são gerenciadas via endpoint dedicado: PATCH /controles/image/upload
+
 ) {}

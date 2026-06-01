@@ -3,15 +3,18 @@ package br.unitins.tp1.dto;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import br.unitins.tp1.model.FormaPagamento;
+import br.unitins.tp1.model.StatusPagamento;
+
 public record PagamentoResponseDTO(
 
     Long id,
-    String metodoPagamento,
-    String status,
+    FormaPagamento metodoPagamento,
+    StatusPagamento status,
     BigDecimal valor,
 
-    Integer parcelas,          
-    BigDecimal valorParcela, 
+    Integer parcelas,
+    BigDecimal valorParcela,
 
     String codigoPagamento,
     LocalDateTime dataCriacao,

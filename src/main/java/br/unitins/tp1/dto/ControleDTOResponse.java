@@ -27,7 +27,11 @@ public record ControleDTOResponse(
     Long idEspecificacaoTecnica,
 
     List<Long> idsCategorias,
-    List<String> categorias
+    List<String> categorias,
+
+    /** FIDs das imagens armazenadas no SeaweedFS.
+     *  O frontend monta a URL: GET /controles/image/download/{fid}  */
+    List<String> imagens
 ) {
     public static ControleDTOResponse valueOf(Controle controle) {
         return new ControleDTOResponse(
@@ -53,15 +57,16 @@ public record ControleDTOResponse(
                 : null,
 
             controle.getCategorias() != null
-                ? controle.getCategorias().stream()
-                    .map(c -> c.getId())
-                    .collect(Collectors.toList())
+                ? controle.getCategorias().stream().map(c -> c.getId()).collect(Collectors.toList())
                 : List.of(),
 
             controle.getCategorias() != null
-                ? controle.getCategorias().stream()
-                    .map(c -> c.getNome())
-                    .collect(Collectors.toList())
+                ? controle.getCategorias().stream().map(c -> c.getNome()).collect(Collectors.toList())
+                : List.of(),
+
+            // Imagens: retorna os FIDs dos arquivos no SeaweedFS
+            controle.getArquivos() != null
+                ? controle.getArquivos().stream().map(a -> a.getFid()).collect(Collectors.toList())
                 : List.of()
         );
     }

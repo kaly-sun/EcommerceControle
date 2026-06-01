@@ -60,6 +60,19 @@ public class ControleServiceImpl implements ControleService {
     }
 
     @Override
+    public List<ControleDTOResponse> findAll(int page, int pageSize, String nome) {
+        return repository.findPaginated(page, pageSize, nome)
+                .stream()
+                .map(ControleDTOResponse::valueOf)
+                .toList();
+    }
+
+    @Override
+    public long count(String nome) {
+        return repository.countByNome(nome);
+    }
+
+    @Override
     public ControleDTOResponse findById(Long id) {
         Controle controle = repository.findById(id);
         if (controle == null)
@@ -81,6 +94,18 @@ public class ControleServiceImpl implements ControleService {
                 .stream()
                 .map(ControleDTOResponse::valueOf)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public long count() {
+        return repository.count();
+    }
+
+    @Override
+    public long countByNome(String nome) {
+        if (nome == null || nome.isBlank())
+            return repository.count();
+        return repository.count("lower(nome) like lower(?1)", "%" + nome + "%");
     }
 
     @Override
@@ -169,5 +194,8 @@ public class ControleServiceImpl implements ControleService {
                 controle.getCategorias().add(categoria);
             }
         }
+
+        // Imagens são gerenciadas via upload separado (POST /controles/image/upload).
+        // O campo arquivos na entidade é preenchido pelo ControleFileServiceImpl.
     }
 }

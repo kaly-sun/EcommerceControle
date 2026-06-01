@@ -9,6 +9,10 @@ public interface PlataformaService {
 
     List<PlataformaDTOResponse> getAll();
 
+    List<PlataformaDTOResponse> getAll(int page, int pageSize, String nome);
+
+    long count(String nome);
+
     PlataformaDTOResponse findById(Long id);
 
     List<PlataformaDTOResponse> findByNome(String nome);

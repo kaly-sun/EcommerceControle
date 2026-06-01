@@ -9,6 +9,8 @@ public interface MarcaService {
 
     List<MarcaDTOResponse> listarTodos();
 
+    List<MarcaDTOResponse> listarTodos(int page, int pageSize, String nome);
+
     MarcaDTOResponse buscarPorId(Long id);
 
     List<MarcaDTOResponse> buscarPorNome(String nome);
@@ -18,4 +20,8 @@ public interface MarcaService {
     MarcaDTOResponse atualizar(Long id, MarcaDTO dto);
 
     void deletar(Long id);
+
+    long count();
+
+    long countByNome(String nome);
 }

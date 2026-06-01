@@ -14,9 +14,12 @@ import br.unitins.tp1.dto.PedidoResponseDTO;
 import br.unitins.tp1.exception.ValidationException;
 import br.unitins.tp1.model.Controle;
 import br.unitins.tp1.model.EnderecoEntrega;
+import br.unitins.tp1.model.FormaPagamento;
 import br.unitins.tp1.model.ItemPedido;
 import br.unitins.tp1.model.Pagamento;
 import br.unitins.tp1.model.Pedido;
+import br.unitins.tp1.model.StatusCompra;
+import br.unitins.tp1.model.StatusPagamento;
 import br.unitins.tp1.model.Usuario;
 import br.unitins.tp1.repository.CartaoSalvoRepository;
 import br.unitins.tp1.repository.ControleRepository;
@@ -84,7 +87,7 @@ public class PedidoServiceImpl implements PedidoService {
         pedido.setUsuario(usuario);
         pedido.setEnderecoEntrega(endereco);
         pedido.setObservacao(dto.observacao());
-        pedido.setStatus("PAGAMENTO_PENDENTE");
+        pedido.setStatus(StatusCompra.PAGAMENTO_PENDENTE);
 
         pedidoRepository.persist(pedido);
 
@@ -156,11 +159,11 @@ public class PedidoServiceImpl implements PedidoService {
         if (pedido == null)
             throw ValidationException.of("id", "Pedido não encontrado.");
 
-        if ("PAGO".equalsIgnoreCase(pedido.getStatus()))
+        if (pedido.getStatus() == StatusCompra.PAGO)
             throw ValidationException.of("status", "Pedido já pago.");
 
-        pedido.setStatus("CANCELADO");
-        pedido.getPagamento().setStatus("REJEITADO");
+        pedido.setStatus(StatusCompra.CANCELADO);
+        pedido.getPagamento().setStatus(StatusPagamento.REJEITADO);
 
         for (ItemPedido item : pedido.getItens()) {
             estoqueService.adicionarEstoque(
@@ -202,25 +205,25 @@ public PedidoResponseDTO findById(Long idPedido) {
 
     Pagamento pagamento = new Pagamento();
     pagamento.setPedido(pedido);
-    pagamento.setMetodoPagamento(dto.metodoPagamento().toUpperCase());
-    pagamento.setStatus("PENDENTE");
+    pagamento.setMetodoPagamento(dto.metodoPagamento());
+    pagamento.setStatus(StatusPagamento.PENDENTE);
     pagamento.setValor(pedido.getTotal());
 
     pagamento.setParcelas(1);
     pagamento.setValorParcela(pedido.getTotal());
 
-    switch (pagamento.getMetodoPagamento()) {
+    switch (dto.metodoPagamento()) {
 
-        case "PIX" -> {
+        case PIX -> {
             pagamento.setCodigoPagamento(null);
         }
 
-        case "BOLETO" -> {
+        case BOLETO -> {
             String linha = "34191.79001 01043.510047 91020.150008 1 000000" + pedido.getId();
             pagamento.setCodigoPagamento(linha);
         }
 
-        case "CARTAO" -> {
+        case CARTAO_CREDITO, CARTAO_DEBITO -> {
             pagamento.setCodigoPagamento(null);
             pagamento.setUltimos4(null);
             pagamento.setBandeira(null);

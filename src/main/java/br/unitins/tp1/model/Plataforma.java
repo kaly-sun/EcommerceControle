@@ -1,6 +1,9 @@
 package br.unitins.tp1.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -16,7 +19,10 @@ public class Plataforma {
     private String fabricante;
     private String geracao;
     private Integer anoLancamento;
-    private String tipo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 30)
+    private TipoPlataforma tipo;
 
     public Long getId() {
         return id;
@@ -58,11 +64,11 @@ public class Plataforma {
         this.anoLancamento = anoLancamento;
     }
 
-    public String getTipo() {
+    public TipoPlataforma getTipo() {
         return tipo;
     }
 
-    public void setTipo(String tipo) {
+    public void setTipo(TipoPlataforma tipo) {
         this.tipo = tipo;
     }
 }

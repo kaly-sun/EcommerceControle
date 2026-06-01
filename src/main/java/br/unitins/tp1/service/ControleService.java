@@ -19,7 +19,15 @@ public interface ControleService {
 
     List<ControleDTOResponse> findAll();
 
+    List<ControleDTOResponse> findAll(int page, int pageSize, String nome);
+
+    long count(String nome);
+
     List<ControleDTOResponse> findByNome(String nome);
 
     List<ControleDTOResponse> findByCategoria(String nome);
+
+    long count();
+
+    long countByNome(String nome);
 }

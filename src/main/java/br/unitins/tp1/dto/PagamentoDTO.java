@@ -1,14 +1,14 @@
 package br.unitins.tp1.dto;
 
+import br.unitins.tp1.model.FormaPagamento;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record PagamentoDTO(
 
-    @NotBlank
-    String metodoPagamento,
+    @NotNull
+    FormaPagamento metodoPagamento,
 
     String numeroCartao,
     String nomeImpresso,

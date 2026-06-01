@@ -10,12 +10,14 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -29,8 +31,18 @@ public class ModeloResource {
 
     @GET
     @RolesAllowed({ "ADM", "USER" })
-    public List<ModeloDTOResponse> listarTodos() {
-        return service.listarTodos();
+    public Response listarTodos(
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize,
+            @QueryParam("nome") String nome) {
+        return Response.ok(service.listarTodos(page, pageSize, nome)).build();
+    }
+
+    @GET
+    @Path("/count")
+    @RolesAllowed({ "ADM", "USER" })
+    public Response count(@QueryParam("nome") String nome) {
+        return Response.ok(service.count(nome)).build();
     }
 
     @GET

@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
@@ -28,11 +30,13 @@ public class Pagamento extends DefaultEntity {
     @Column(name = "valor_parcela", precision = 19, scale = 4)
     private BigDecimal valorParcela;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "metodo_pagamento", length = 30, nullable = false)
-    private String metodoPagamento;
+    private FormaPagamento metodoPagamento;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 30)
-    private String status;
+    private StatusPagamento status;
 
     @Column(name = "valor", precision = 19, scale = 4, nullable = false)
     private BigDecimal valor;
@@ -80,13 +84,13 @@ public class Pagamento extends DefaultEntity {
         this.valorParcela = valorParcela;
     }
 
-    public String getMetodoPagamento() { return metodoPagamento; }
-    public void setMetodoPagamento(String metodoPagamento) {
+    public FormaPagamento getMetodoPagamento() { return metodoPagamento; }
+    public void setMetodoPagamento(FormaPagamento metodoPagamento) {
         this.metodoPagamento = metodoPagamento;
     }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public StatusPagamento getStatus() { return status; }
+    public void setStatus(StatusPagamento status) { this.status = status; }
 
     public BigDecimal getValor() { return valor; }
     public void setValor(BigDecimal valor) { this.valor = valor; }

@@ -1,7 +1,8 @@
 package br.unitins.tp1.model;
 
 public enum StatusCompra {
-    PENDENTE,
+    CRIADO,
+    PAGAMENTO_PENDENTE,
     PAGO,
     ENVIADO,
     ENTREGUE,

@@ -10,16 +10,18 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
-@Path("/especificacoes")
+@Path("/especificacoes-tecnicas")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class EspecificacaoTecResource {
@@ -29,9 +31,18 @@ public class EspecificacaoTecResource {
 
     @GET
     @RolesAllowed({ "ADM", "USER" })
-    public Response getAll() {
-        List<EspecificacaoTecDTOResponse> list = service.getAll();
-        return Response.ok(list).build();
+    public Response getAll(
+            @QueryParam("page") @DefaultValue("0") int page,
+            @QueryParam("pageSize") @DefaultValue("10") int pageSize,
+            @QueryParam("material") String material) {
+        return Response.ok(service.getAll(page, pageSize, material)).build();
+    }
+
+    @GET
+    @Path("/count")
+    @RolesAllowed({ "ADM", "USER" })
+    public Response count(@QueryParam("material") String material) {
+        return Response.ok(service.count(material)).build();
     }
 
     @GET

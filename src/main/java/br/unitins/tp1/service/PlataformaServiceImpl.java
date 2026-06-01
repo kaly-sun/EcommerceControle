@@ -25,6 +25,18 @@ public class PlataformaServiceImpl implements PlataformaService {
     }
 
     @Override
+    public List<PlataformaDTOResponse> getAll(int page, int pageSize, String nome) {
+        return repository.findPaginated(page, pageSize, nome).stream()
+                .map(PlataformaDTOResponse::valueOf)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public long count(String nome) {
+        return repository.countByNome(nome);
+    }
+
+    @Override
     public PlataformaDTOResponse findById(Long id) {
         Plataforma plataforma = repository.findById(id);
         if (plataforma == null)
@@ -73,5 +85,6 @@ public class PlataformaServiceImpl implements PlataformaService {
         plataforma.setGeracao(dto.geracao());
         plataforma.setAnoLancamento(dto.anoLancamento());
         plataforma.setTipo(dto.tipo());
+
     }
 }

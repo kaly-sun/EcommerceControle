@@ -37,6 +37,19 @@ public class ModeloServiceImpl implements ModeloService {
     }
 
     @Override
+    public List<ModeloDTOResponse> listarTodos(int page, int pageSize, String nome) {
+        return repository.findPaginated(page, pageSize, nome)
+                .stream()
+                .map(ModeloDTOResponse::valueOf)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public long count(String nome) {
+        return repository.countByNome(nome);
+    }
+
+    @Override
     public ModeloDTOResponse buscarPorId(Long id) {
         Modelo modelo = repository.findById(id);
         if (modelo == null)

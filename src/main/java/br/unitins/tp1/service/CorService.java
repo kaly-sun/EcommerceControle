@@ -16,4 +16,8 @@ public interface CorService {
     CorDTOResponse findById(Long id);
 
     List<CorDTOResponse> findAll();
+
+    List<CorDTOResponse> findAll(int page, int pageSize, String nome);
+
+    long count(String nome);
 }

@@ -26,6 +26,14 @@ public class MarcaServiceImpl implements MarcaService {
     }
 
     @Override
+    public List<MarcaDTOResponse> listarTodos(int page, int pageSize, String nome) {
+        return repository.findPaginated(page, pageSize, nome)
+                .stream()
+                .map(MarcaDTOResponse::new)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     public MarcaDTOResponse buscarPorId(Long id) {
         Marca marca = repository.findById(id);
         if (marca == null) {
@@ -80,5 +88,17 @@ public class MarcaServiceImpl implements MarcaService {
         if (marca != null) {
             repository.delete(marca);
         }
+    }
+
+    @Override
+    public long count() {
+        return repository.count();
+    }
+
+    @Override
+    public long countByNome(String nome) {
+        if (nome == null || nome.isBlank())
+            return repository.count();
+        return repository.count("lower(nome) like lower(?1)", "%" + nome + "%");
     }
 }

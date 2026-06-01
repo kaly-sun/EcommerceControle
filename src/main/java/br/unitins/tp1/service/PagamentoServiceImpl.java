@@ -8,8 +8,11 @@ import java.util.UUID;
 import br.unitins.tp1.dto.PagamentoDTO;
 import br.unitins.tp1.dto.PagamentoResponseDTO;
 import br.unitins.tp1.exception.ValidationException;
+import br.unitins.tp1.model.FormaPagamento;
 import br.unitins.tp1.model.Pagamento;
 import br.unitins.tp1.model.Pedido;
+import br.unitins.tp1.model.StatusCompra;
+import br.unitins.tp1.model.StatusPagamento;
 import br.unitins.tp1.repository.PagamentoRepository;
 import br.unitins.tp1.repository.PedidoRepository;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -63,7 +66,8 @@ public PagamentoResponseDTO pagarComCartaoSeguro(
     if (pagamento == null)
         throw ValidationException.of("pagamento", "Pedido não possui pagamento.");
 
-    if (!"CARTAO".equalsIgnoreCase(pagamento.getMetodoPagamento()))
+    if (pagamento.getMetodoPagamento() != FormaPagamento.CARTAO_CREDITO
+            && pagamento.getMetodoPagamento() != FormaPagamento.CARTAO_DEBITO)
         throw ValidationException.of("metodo", "Pagamento não é cartão.");
 
 
@@ -90,8 +94,8 @@ public PagamentoResponseDTO pagarComCartaoSeguro(
         dto.numeroCartao().substring(dto.numeroCartao().length() - 4)
     );
 
-    pagamento.setBandeira("VISA"); 
-    pagamento.setStatus("PENDENTE");
+    pagamento.setBandeira("VISA");
+    pagamento.setStatus(StatusPagamento.PENDENTE);
 
     pagamentoRepository.persist(pagamento);
 
@@ -113,13 +117,13 @@ public PagamentoResponseDTO pagarComCartaoSeguro(
         if (!dono.equals(idUsuarioToken))
             throw ValidationException.of("acesso", "Você não pode confirmar pagamento de outro usuário.");
 
-        if ("APROVADO".equalsIgnoreCase(p.getStatus()))
+        if (p.getStatus() == StatusPagamento.APROVADO)
             throw ValidationException.of("status", "Pagamento já está aprovado.");
 
-        if ("REJEITADO".equalsIgnoreCase(p.getStatus()))
+        if (p.getStatus() == StatusPagamento.REJEITADO)
             throw ValidationException.of("status", "Pagamento já foi rejeitado.");
 
-        p.setStatus("PENDENTE");
+        p.setStatus(StatusPagamento.PENDENTE);
     }
 
     @Override
@@ -147,7 +151,7 @@ public PagamentoResponseDTO gerarPixParaPedidoSeguro(
             "Pedido não possui pagamento associado."
         );
 
-    if (!"PIX".equalsIgnoreCase(pagamento.getMetodoPagamento()))
+    if (pagamento.getMetodoPagamento() != FormaPagamento.PIX)
         throw ValidationException.of(
             "metodo",
             "Pagamento não é do tipo PIX."
@@ -170,20 +174,21 @@ public PagamentoResponseDTO gerarPixParaPedidoSeguro(
     );
 
     pagamento.setCodigoPagamento(copiaCola);
-    pagamento.setStatus("PENDENTE");
+    pagamento.setStatus(StatusPagamento.PENDENTE);
 
     return toDTO(pagamento);
 }
 
-    private void validarParcelas(String metodo, Integer parcelas) {
+    private void validarParcelas(FormaPagamento metodo, Integer parcelas) {
 
         if (parcelas == null || parcelas < 1)
             throw ValidationException.of("parcelas", "Número de parcelas inválido.");
 
-        if ("PIX".equalsIgnoreCase(metodo) && parcelas != 1)
+        if (metodo == FormaPagamento.PIX && parcelas != 1)
             throw ValidationException.of("parcelas", "PIX não permite parcelamento.");
 
-        if ("CARTAO".equalsIgnoreCase(metodo) && parcelas > 12)
+        if ((metodo == FormaPagamento.CARTAO_CREDITO || metodo == FormaPagamento.CARTAO_DEBITO)
+                && parcelas > 12)
             throw ValidationException.of("parcelas", "Cartão permite no máximo 12 parcelas.");
     }
 
@@ -210,7 +215,7 @@ private String gerarQrCodeFakeBase64(String copiaCola) {
     @Transactional
     public void processarPagamentosPendentes() {
 
-        List<Pagamento> pendentes = pagamentoRepository.findByStatus("PENDENTE");
+        List<Pagamento> pendentes = pagamentoRepository.findByStatus(StatusPagamento.PENDENTE);
 
         for (Pagamento p : pendentes) {
 
@@ -220,11 +225,11 @@ private String gerarQrCodeFakeBase64(String copiaCola) {
             );
 
             if (aprovado) {
-                p.setStatus("APROVADO");
-                p.getPedido().setStatus("PAGO");
+                p.setStatus(StatusPagamento.APROVADO);
+                p.getPedido().setStatus(StatusCompra.PAGO);
             } else {
-                p.setStatus("REJEITADO");
-                p.getPedido().setStatus("CANCELADO");
+                p.setStatus(StatusPagamento.REJEITADO);
+                p.getPedido().setStatus(StatusCompra.CANCELADO);
         
         }
 

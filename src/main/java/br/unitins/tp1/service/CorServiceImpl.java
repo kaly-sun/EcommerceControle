@@ -21,6 +21,7 @@ public class CorServiceImpl implements CorService {
     @Transactional
     public CorDTOResponse insert(CorDTO dto) {
         Cor cor = new Cor(dto.nome(), dto.descricao());
+        cor.setCodigoHex(dto.codigoHex());
         repository.persist(cor);
         return CorDTOResponse.valueOf(cor);
     }
@@ -34,6 +35,7 @@ public class CorServiceImpl implements CorService {
         }
         cor.setNome(dto.nome());
         cor.setDescricao(dto.descricao());
+        cor.setCodigoHex(dto.codigoHex());
         return CorDTOResponse.valueOf(cor);
     }
 
@@ -61,5 +63,18 @@ public class CorServiceImpl implements CorService {
                 .stream()
                 .map(CorDTOResponse::valueOf)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CorDTOResponse> findAll(int page, int pageSize, String nome) {
+        return repository.findPaginated(page, pageSize, nome)
+                .stream()
+                .map(CorDTOResponse::valueOf)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public long count(String nome) {
+        return repository.countByNome(nome);
     }
 }

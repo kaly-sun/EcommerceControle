@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: presstart-postgres
+    environment:
+      POSTGRES_DB: topicos1db
+      POSTGRES_USER: topicos1
+      POSTGRES_PASSWORD: 123456
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U topicos1 -d topicos1db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── SeaweedFS Master ───────────────────────────────────────────────────────
+  # Coordena os volumes e responde GET /dir/assign para obter onde enviar arquivo
+  seaweedfs-master:
+    image: chrislusf/seaweedfs:latest
+    container_name: presstart-seaweed-master
+    ports:
+      - "9333:9333"   # API HTTP master (usado pelo Quarkus)
+      - "19333:19333" # gRPC
+    command: master -ip=seaweedfs-master -ip.bind=0.0.0.0
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:9333/cluster/status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── SeaweedFS Volume ───────────────────────────────────────────────────────
+  # Armazena os arquivos de fato (imagens dos controles)
+  seaweedfs-volume:
+    image: chrislusf/seaweedfs:latest
+    container_name: presstart-seaweed-volume
+    ports:
+      - "8082:8082"   # API HTTP do volume (Quarkus faz upload aqui)
+    command: volume -mserver=seaweedfs-master:9333 -ip.bind=0.0.0.0 -port=8082 -dir=/data -publicUrl=localhost:8082
+    depends_on:
+      seaweedfs-master:
+        condition: service_healthy
+    volumes:
+      - seaweedfs_data:/data
+
+  # ── SeaweedFS Filer (opcional — navegação de arquivos via HTTP) ───────────
+  seaweedfs-filer:
+    image: chrislusf/seaweedfs:latest
+    container_name: presstart-seaweed-filer
+    ports:
+      - "8888:8888"
+      - "18888:18888"
+    command: filer -master=seaweedfs-master:9333
+    depends_on:
+      seaweedfs-master:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  seaweedfs_data:

@@ -8,6 +8,8 @@ import java.util.List;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -44,8 +46,9 @@ public class Pedido extends DefaultEntity {
     @Column(name = "observacao", length = 1000)
     private String observacao;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "status", length = 30, nullable = false)
-    private String status = "CRIADO";
+    private StatusCompra status = StatusCompra.CRIADO;
 
     @PrePersist
     public void prePersist() {
@@ -55,8 +58,8 @@ public class Pedido extends DefaultEntity {
         if (total == null) {
             total = BigDecimal.ZERO;
         }
-        if (status == null || status.isBlank()) {
-            status = "CRIADO";
+        if (status == null) {
+            status = StatusCompra.CRIADO;
         }
     }
 
@@ -111,10 +114,10 @@ public class Pedido extends DefaultEntity {
         this.observacao = observacao;
     }
 
-    public String getStatus() {
+    public StatusCompra getStatus() {
         return status;
     }
-    public void setStatus(String status) {
+    public void setStatus(StatusCompra status) {
         this.status = status;
     }
 

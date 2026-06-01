@@ -26,6 +26,19 @@ public class CategoriaServiceImpl implements CategoriaService {
     }
 
     @Override
+    public List<CategoriaDTOResponse> getAll(int page, int pageSize, String nome) {
+        return repository.findPaginated(page, pageSize, nome)
+                .stream()
+                .map(CategoriaDTOResponse::valueOf)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public long count(String nome) {
+        return repository.countByNome(nome);
+    }
+
+    @Override
     public CategoriaDTOResponse findById(Long id) {
         Categoria categoria = repository.findById(id);
         return (categoria != null) ? CategoriaDTOResponse.valueOf(categoria) : null;
