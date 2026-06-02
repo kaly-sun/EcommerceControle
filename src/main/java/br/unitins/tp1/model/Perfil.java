@@ -16,11 +16,13 @@ public enum Perfil {
         this.NAME = name;
     }
 
-    public int getID() {
+    // getNome e getId: nomes em camelCase para que @JsonFormat(Shape.OBJECT)
+    // serialize o enum como {"id": 1, "nome": "Adm"} — padrão esperado pelo Angular.
+    public int getId() {
         return ID;
     }
 
-    public String getNAME() {
+    public String getNome() {
         return NAME;
     }
 
@@ -32,7 +34,7 @@ public enum Perfil {
 
         for (Perfil r : Perfil.values()){
 
-            if (r.getID() == id){
+            if (r.getId() == id){
                 return r;
             }
 

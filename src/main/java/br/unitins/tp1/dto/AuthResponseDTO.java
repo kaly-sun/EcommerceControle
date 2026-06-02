@@ -1,22 +1,11 @@
 package br.unitins.tp1.dto;
 
-import br.unitins.tp1.model.Usuario;
-
+/**
+ * Resposta do endpoint POST /auth/login.
+ * Segue o padrão do professor: apenas token e tipo (ex.: "Bearer").
+ * Os dados do usuário logado são obtidos separadamente via GET /auth/me.
+ */
 public record AuthResponseDTO(
-    Long id,
-    String nome,
-    String login,
-    String perfil,
-    String token
-) {
-
-    public static AuthResponseDTO valueOf(Usuario usuario, String token) {
-        return new AuthResponseDTO(
-            usuario.getId(),
-            usuario.getNome(),
-            usuario.getLogin(),
-            usuario.getPerfil() != null ? usuario.getPerfil().name() : null,
-            token
-        );
-    }
-}
+    String token,
+    String tipo
+) {}

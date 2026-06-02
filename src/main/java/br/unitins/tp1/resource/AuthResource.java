@@ -2,6 +2,7 @@ package br.unitins.tp1.resource;
 
 import br.unitins.tp1.dto.AuthDTO;
 import br.unitins.tp1.dto.AuthResponseDTO;
+import br.unitins.tp1.dto.UsuarioResponseDTO;
 import br.unitins.tp1.model.Usuario;
 import br.unitins.tp1.service.HashService;
 import br.unitins.tp1.service.JwtService;
@@ -37,7 +38,7 @@ public class AuthResource {
     @Inject
     JsonWebToken jwt;
 
-    // ── POST /auth — mantido para compatibilidade com o frontend Angular ──────
+    // ── POST /auth — mantido para compatibilidade com clientes antigos ─────────
     @POST
     public Response login(@Valid AuthDTO dto) {
         return realizarLogin(dto);
@@ -50,21 +51,22 @@ public class AuthResource {
         return realizarLogin(dto);
     }
 
-    // ── GET /auth/me — retorna dados do usuário logado ────────────────────────
+    // ── GET /auth/me — retorna dados do usuário atualmente logado ────────────
     @GET
     @Path("/me")
     @Authenticated
     public Response me() {
         String login = jwt.getSubject();
         Usuario usuario = usuarioService.findByLogin(login);
+
         if (usuario == null) {
             throw new WebApplicationException("Usuário não encontrado.", Status.UNAUTHORIZED);
         }
-        // Retorna dados sem token (já está autenticado)
-        return Response.ok(AuthResponseDTO.valueOf(usuario, null)).build();
+
+        return Response.ok(UsuarioResponseDTO.valueOf(usuario)).build();
     }
 
-    // ── lógica compartilhada ──────────────────────────────────────────────────
+    // ── lógica de autenticação compartilhada ─────────────────────────────────
     private Response realizarLogin(AuthDTO dto) {
         String hash    = hashService.getHashSenha(dto.senha());
         Usuario usuario = usuarioService.findByLoginAndSenha(dto.login(), hash);
@@ -74,7 +76,9 @@ public class AuthResource {
         }
 
         String token = jwtService.generateJwt(usuario);
-        return Response.ok(AuthResponseDTO.valueOf(usuario, token))
+
+        // Retorna apenas {token, tipo} — dados do usuário vêm de GET /auth/me
+        return Response.ok(new AuthResponseDTO(token, "Bearer"))
                        .header("Authorization", "Bearer " + token)
                        .build();
     }
