@@ -144,6 +144,12 @@
             <artifactId>quarkus-smallrye-jwt-build</artifactId>
         </dependency>
 
+        <!-- OIDC — validação de tokens do Keycloak + injeção de JsonWebToken -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-oidc</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>

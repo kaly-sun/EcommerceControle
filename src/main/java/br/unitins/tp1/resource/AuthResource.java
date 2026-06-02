@@ -4,8 +4,7 @@ import br.unitins.tp1.dto.AuthDTO;
 import br.unitins.tp1.dto.AuthResponseDTO;
 import br.unitins.tp1.dto.UsuarioResponseDTO;
 import br.unitins.tp1.model.Usuario;
-import br.unitins.tp1.service.HashService;
-import br.unitins.tp1.service.JwtService;
+import br.unitins.tp1.service.KeycloakAuthService;
 import br.unitins.tp1.service.UsuarioService;
 import io.quarkus.security.Authenticated;
 import jakarta.inject.Inject;
@@ -27,36 +26,49 @@ import org.eclipse.microprofile.jwt.JsonWebToken;
 public class AuthResource {
 
     @Inject
-    HashService hashService;
-
-    @Inject
-    JwtService jwtService;
-
-    @Inject
     UsuarioService usuarioService;
+
+    @Inject
+    KeycloakAuthService keycloakAuthService;
 
     @Inject
     JsonWebToken jwt;
 
-    // ── POST /auth — mantido para compatibilidade com clientes antigos ─────────
-    @POST
-    public Response login(@Valid AuthDTO dto) {
-        return realizarLogin(dto);
-    }
-
-    // ── POST /auth/login — padrão do professor ────────────────────────────────
+    /**
+     * POST /auth/login
+     * 1. Autentica no Keycloak via password grant → obtém o token
+     * 2. Verifica que o usuário existe no banco da aplicação
+     * 3. Retorna {token, tipo} para o Angular
+     */
     @POST
     @Path("/login")
-    public Response loginComPath(@Valid AuthDTO dto) {
-        return realizarLogin(dto);
+    public Response login(@Valid AuthDTO dto) {
+        // Autentica no Keycloak
+        AuthResponseDTO authResponse = keycloakAuthService.login(dto);
+
+        // Garante que o usuário existe na base da aplicação
+        Usuario usuario = usuarioService.findByLogin(dto.login());
+        if (usuario == null) {
+            throw new WebApplicationException(
+                    "Usuário autenticado no Keycloak, mas não cadastrado na API.",
+                    Status.FORBIDDEN);
+        }
+
+        return Response.ok(authResponse)
+                       .header("Authorization", authResponse.tipo() + " " + authResponse.token())
+                       .build();
     }
 
-    // ── GET /auth/me — retorna dados do usuário atualmente logado ────────────
+    /**
+     * GET /auth/me
+     * Retorna os dados do usuário logado a partir do token Keycloak.
+     * O campo "preferred_username" do JWT é o "login" do usuário na aplicação.
+     */
     @GET
     @Path("/me")
     @Authenticated
     public Response me() {
-        String login = jwt.getSubject();
+        String login = resolveLogin();
         Usuario usuario = usuarioService.findByLogin(login);
 
         if (usuario == null) {
@@ -66,20 +78,22 @@ public class AuthResource {
         return Response.ok(UsuarioResponseDTO.valueOf(usuario)).build();
     }
 
-    // ── lógica de autenticação compartilhada ─────────────────────────────────
-    private Response realizarLogin(AuthDTO dto) {
-        String hash    = hashService.getHashSenha(dto.senha());
-        Usuario usuario = usuarioService.findByLoginAndSenha(dto.login(), hash);
-
-        if (usuario == null) {
-            throw new WebApplicationException("Login ou senha inválidos.", Status.UNAUTHORIZED);
+    /**
+     * Extrai o login do usuário do token Keycloak.
+     * Tenta primeiro "preferred_username" (campo padrão do Keycloak),
+     * depois "upn" e por último o "sub".
+     */
+    private String resolveLogin() {
+        String preferredUsername = jwt.getClaim("preferred_username");
+        if (preferredUsername != null && !preferredUsername.isBlank()) {
+            return preferredUsername;
         }
 
-        String token = jwtService.generateJwt(usuario);
+        String upn = jwt.getClaim("upn");
+        if (upn != null && !upn.isBlank()) {
+            return upn;
+        }
 
-        // Retorna apenas {token, tipo} — dados do usuário vêm de GET /auth/me
-        return Response.ok(new AuthResponseDTO(token, "Bearer"))
-                       .header("Authorization", "Bearer " + token)
-                       .build();
+        return jwt.getSubject();
     }
 }

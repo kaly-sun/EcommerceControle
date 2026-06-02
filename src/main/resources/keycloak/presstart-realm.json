@@ -1,0 +1,59 @@
+{
+  "realm": "presstart",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "ADM"  },
+      { "name": "USER" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "presstart-api",
+      "name": "presstart-api",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "secret": "presstart-secret",
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["*"],
+      "webOrigins": ["*"]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "firstName": "Administrador",
+      "lastName": "PressTart",
+      "email": "admin@presstart.local",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "123456",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["ADM", "USER"]
+    },
+    {
+      "username": "user",
+      "firstName": "Usuario",
+      "lastName": "PressTart",
+      "email": "user@presstart.local",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "123456",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["USER"]
+    }
+  ]
+}
