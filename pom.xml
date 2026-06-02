@@ -34,32 +34,7 @@
 
     <dependencies>
 
-        <dependency>
-    <groupId>io.quarkus</groupId>
-    <artifactId>quarkus-test-security</artifactId>
-    <scope>test</scope>
-</dependency>
-
-<dependency>
-    <groupId>io.quarkus</groupId>
-    <artifactId>quarkus-scheduler</artifactId>
-</dependency>
-
-        <dependency>
-    <groupId>org.mindrot</groupId>
-    <artifactId>jbcrypt</artifactId>
-    <version>0.4</version>
-</dependency>
-
-
-        <!-- Bean Validation + ConstraintViolationException -->
-<dependency>
-    <groupId>io.quarkus</groupId>
-    <artifactId>quarkus-hibernate-validator</artifactId>
-</dependency>
-
-
-                <!-- Segurança -->
+        <!-- ── Segurança ────────────────────────────────────────────────── -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-security</artifactId>
@@ -71,14 +46,21 @@
             <artifactId>quarkus-smallrye-jwt</artifactId>
         </dependency>
 
-        <!-- BCrypt para hash de senhas -->
+        <!-- BCrypt (favre — mais atual) -->
         <dependency>
             <groupId>at.favre.lib</groupId>
             <artifactId>bcrypt</artifactId>
             <version>0.10.2</version>
         </dependency>
 
-        <!-- RESTEasy + Jackson -->
+        <!-- BCrypt (mindrot — mantido para compatibilidade) -->
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+        </dependency>
+
+        <!-- ── REST ─────────────────────────────────────────────────────── -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-rest</artifactId>
@@ -88,13 +70,25 @@
             <artifactId>quarkus-rest-jackson</artifactId>
         </dependency>
 
-        <!-- OpenAPI (Swagger UI) -->
+        <!-- REST Client reativo — usado para chamar a API HTTP do SeaweedFS -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-rest-client-jackson</artifactId>
+        </dependency>
+
+        <!-- ── Validação ─────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-hibernate-validator</artifactId>
+        </dependency>
+
+        <!-- ── OpenAPI / Swagger UI ──────────────────────────────────────── -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-openapi</artifactId>
         </dependency>
 
-        <!-- Hibernate ORM + Panache + PostgreSQL -->
+        <!-- ── Persistência ──────────────────────────────────────────────── -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-hibernate-orm</artifactId>
@@ -108,16 +102,27 @@
             <artifactId>quarkus-jdbc-postgresql</artifactId>
         </dependency>
 
-        <!-- CDI -->
+        <!-- ── CDI ───────────────────────────────────────────────────────── -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-arc</artifactId>
         </dependency>
 
-        <!-- Testes -->
+        <!-- ── Scheduler ─────────────────────────────────────────────────── -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-scheduler</artifactId>
+        </dependency>
+
+        <!-- ── Testes ────────────────────────────────────────────────────── -->
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-junit5</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-test-security</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -125,6 +130,20 @@
             <artifactId>rest-assured</artifactId>
             <scope>test</scope>
         </dependency>
+
+        <!-- Testcontainers — sobe container do SeaweedFS no perfil dev via SeaweedFSDevService -->
+        <!-- ATENÇÃO: sem <scope>test</scope> para ficar disponível em runtime no modo dev -->
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
+        </dependency>
+
+        <!-- JWT Build — geração de tokens via Jwt.issuer(...).sign() -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-jwt-build</artifactId>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -198,4 +217,5 @@
             </properties>
         </profile>
     </profiles>
+
 </project>

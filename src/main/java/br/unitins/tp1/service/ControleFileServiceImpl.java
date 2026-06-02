@@ -76,6 +76,40 @@ public class ControleFileServiceImpl implements FileService {
         controle.addArquivo(arquivo);
     }
 
+    /**
+     * Versão do salvar usada pelo {@link br.unitins.tp1.util.ControleImageSeeder}.
+     * Recebe bytes diretamente (sem FileUpload) e não duplica imagens já existentes.
+     */
+    @Transactional
+    public void salvarLocal(Long id, String originalName, String mimeType, byte[] fileBytes) {
+        Controle controle = controleRepository.findById(id);
+        if (controle == null) {
+            throw new NotFoundException("Controle não encontrado: id=" + id);
+        }
+        // Não duplica: se o controle já tiver imagem, ignora silenciosamente
+        if (controle.getArquivos() != null && !controle.getArquivos().isEmpty()) {
+            return;
+        }
+
+        validarTamanhoBytes(fileBytes);
+        validarExtensaoNome(originalName);
+
+        String safeName    = Paths.get(originalName).getFileName().toString();
+        String resolvedMime = resolveMimeType(safeName, mimeType);
+
+        String fid = uploadBytesParaSeaweed(safeName, resolvedMime, fileBytes);
+
+        Arquivo arquivo = new Arquivo();
+        arquivo.setFid(fid);
+        arquivo.setNomeOriginal(safeName);
+        arquivo.setMimeType(resolvedMime);
+        arquivo.setTamanhoBytes((long) fileBytes.length);
+        arquivo.setSha256(sha256HexBytes(fileBytes));
+
+        arquivoRepository.persist(arquivo);
+        controle.addArquivo(arquivo);
+    }
+
     @Override
     public ArquivoDownload download(String fid) {
         if (fid == null || fid.isBlank()) {
@@ -102,26 +136,40 @@ public class ControleFileServiceImpl implements FileService {
         arquivoRepository.delete(arquivo);
     }
 
-    // ── helpers ──────────────────────────────────────────────────────────────
+    // ── helpers de upload ────────────────────────────────────────────────────
 
+    /**
+     * Upload a partir de um FileUpload (chamado pelo endpoint PATCH /image/upload).
+     */
     private String uploadParaSeaweed(FileUpload file) throws IOException {
         String fileName = Paths.get(file.fileName()).getFileName().toString();
-        String extension = getExtension(fileName);
+        String mimeType = resolveMimeType(fileName, file.contentType());
+        byte[] fileBytes = Files.readAllBytes(file.uploadedFile());
+        return uploadBytesParaSeaweed(fileName, mimeType, fileBytes);
+    }
+
+    /**
+     * Núcleo do upload: aceita bytes diretamente.
+     * Usado tanto pelo endpoint multipart quanto pelo seeder interno (salvarLocal).
+     */
+    private String uploadBytesParaSeaweed(String originalName, String mimeType, byte[] fileBytes) {
+        String extension     = getExtension(originalName);
         String normalizedName = UUID.randomUUID()
                 + (extension == null ? "" : "." + extension.toLowerCase(Locale.ROOT));
-        byte[] fileBytes = Files.readAllBytes(file.uploadedFile());
 
+        // 1) Pede ao master um FID + endereço do volume responsável
         JsonNode assignJson = requestJson("GET", masterUrl + "/dir/assign", null, null);
-        String fid = text(assignJson, "fid");
+        String fid       = text(assignJson, "fid");
         String volumeUrl = text(assignJson, "publicUrl");
         if (volumeUrl == null) volumeUrl = text(assignJson, "url");
 
         if (fid == null || volumeUrl == null) {
-            throw new WebApplicationException("Resposta inválida do SeaweedFS.", Response.Status.BAD_GATEWAY);
+            throw new WebApplicationException("Resposta inválida do SeaweedFS ao alocar arquivo.", Response.Status.BAD_GATEWAY);
         }
 
-        String boundary = "----Boundary" + UUID.randomUUID();
-        byte[] body = buildMultipartBody(boundary, normalizedName, file.contentType(), fileBytes);
+        // 2) Monta multipart e envia ao volume
+        String boundary = "----QuarkusSeaweedBoundary" + UUID.randomUUID();
+        byte[] body = buildMultipartBody(boundary, normalizedName, mimeType, fileBytes);
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create("http://" + volumeUrl + "/" + fid))
@@ -130,12 +178,15 @@ public class ControleFileServiceImpl implements FileService {
                 .POST(HttpRequest.BodyPublishers.ofByteArray(body))
                 .build();
 
+        // 3) Executa o upload
         HttpResponse<String> response;
         try {
             response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            throw new IOException("Upload interrompido.", e);
+            throw new WebApplicationException("Upload interrompido.", Response.Status.INTERNAL_SERVER_ERROR);
+        } catch (IOException e) {
+            throw new WebApplicationException("Erro ao enviar imagem para o SeaweedFS.", e, Response.Status.BAD_GATEWAY);
         }
 
         if (response.statusCode() < 200 || response.statusCode() >= 300) {
@@ -257,6 +308,46 @@ public class ControleFileServiceImpl implements FileService {
         System.arraycopy(suffix, 0, result, prefix.length + bytes.length, suffix.length);
         return result;
     }
+
+    // ── helpers de validação para byte[] (usados pelo salvarLocal) ───────────
+
+    private void validarTamanhoBytes(byte[] bytes) {
+        if (bytes == null || bytes.length == 0) {
+            throw new WebApplicationException("Arquivo de imagem não informado.", Response.Status.BAD_REQUEST);
+        }
+        if (bytes.length < MIN_FILE_SIZE) {
+            throw new WebApplicationException("Arquivo muito pequeno para ser considerado imagem válida.", Response.Status.BAD_REQUEST);
+        }
+        if (bytes.length > MAX_FILE_SIZE) {
+            throw new WebApplicationException("Arquivo excede 5 MB.", Response.Status.BAD_REQUEST);
+        }
+    }
+
+    private void validarExtensaoNome(String fileName) {
+        String ext = getExtension(fileName);
+        if (ext == null || !ALLOWED_EXTENSIONS.contains(ext.toLowerCase(Locale.ROOT))) {
+            throw new WebApplicationException("Extensão de arquivo não suportada. Use: jpg, jpeg, png, gif, webp.",
+                    Response.Status.BAD_REQUEST);
+        }
+    }
+
+    private String resolveMimeType(String originalName, String mimeType) {
+        if (mimeType == null || mimeType.isBlank()) {
+            return guessMimeTypeByExtension(getExtension(originalName));
+        }
+        return mimeType;
+    }
+
+    private String sha256HexBytes(byte[] bytes) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(bytes));
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 não disponível na JVM.", e);
+        }
+    }
+
+    // ── helpers de validação para FileUpload (usados pelo salvar via endpoint) ─
 
     private void validarTamanho(FileUpload file) {
         if (file == null || file.uploadedFile() == null)

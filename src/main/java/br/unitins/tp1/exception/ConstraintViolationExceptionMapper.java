@@ -3,11 +3,11 @@ package br.unitins.tp1.exception;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.LinkedHashMap;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import jakarta.enterprise.context.ApplicationScoped;
-import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.ElementKind;
 import jakarta.validation.Path;
@@ -29,9 +29,19 @@ public class ConstraintViolationExceptionMapper implements ExceptionMapper<Const
 
     @Override
     public Response toResponse(ConstraintViolationException e) {
+        // Collectors.toMap com merge (e, r) -> e garante que só o primeiro erro
+        // por campo é retornado — evita duplicatas quando o mesmo campo falha
+        // em múltiplas constraints ao mesmo tempo.
         List<Problem.FieldError> fieldErrors = e.getConstraintViolations()
                 .stream()
-                .map(this::toFieldError)
+                .collect(Collectors.toMap(
+                        v -> lastProperty(v.getPropertyPath()),
+                        v -> new Problem.FieldError(lastProperty(v.getPropertyPath()), v.getMessage()),
+                        (existing, replacement) -> existing,
+                        LinkedHashMap::new   // mantém a ordem de inserção
+                ))
+                .values()
+                .stream()
                 .collect(Collectors.toList());
 
         Problem p = new Problem();
@@ -47,12 +57,6 @@ public class ConstraintViolationExceptionMapper implements ExceptionMapper<Const
                 .type("application/problem+json")
                 .entity(p)
                 .build();
-    }
-
-    private Problem.FieldError toFieldError(ConstraintViolation<?> v) {
-        String field = lastProperty(v.getPropertyPath());
-        String message = v.getMessage();
-        return new Problem.FieldError(field, message);
     }
 
     private String lastProperty(Path path) {
