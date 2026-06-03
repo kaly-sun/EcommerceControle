@@ -1,8 +1,6 @@
 package br.unitins.tp1.util;
 
-import java.io.IOException;
-import java.io.InputStream;
-
+import br.unitins.tp1.repository.ControleRepository;
 import br.unitins.tp1.service.ControleFileServiceImpl;
 import io.quarkus.arc.profile.IfBuildProfile;
 import io.quarkus.runtime.StartupEvent;
@@ -12,15 +10,22 @@ import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import org.jboss.logging.Logger;
 
+import java.io.IOException;
+import java.io.InputStream;
+
 /**
  * Seed de imagens dos controles no perfil "dev".
  *
- * Executa após o import.sql (Priority 3000) e faz upload automático das imagens
- * que estiverem em src/main/resources/images/ para o SeaweedFS.
+ * Com a remoção do import.sql, as imagens agora são enviadas pelo painel ADM
+ * do e-commerce (PATCH /controles/image/upload). Este seeder só é útil para
+ * pré-popular imagens em controles que já existam no banco (criados via painel).
  *
- * Se o arquivo de imagem não existir no classpath, apenas loga um aviso e segue.
- * Para adicionar imagens: coloque arquivos PNG/JPG em src/main/resources/images/
- * com os nomes listados abaixo e reinicie o Quarkus no modo dev.
+ * Para ativar: coloque arquivos PNG em src/main/resources/images/ com o nome
+ * exato do controle e chame salvarImagem(idDoControleNoBanco, "images/nome.png")
+ * para cada controle desejado.
+ *
+ * Por padrão este seeder não faz nada (nenhuma chamada ativa) para não gerar
+ * erros com IDs inexistentes.
  */
 @ApplicationScoped
 @IfBuildProfile("dev")
@@ -31,37 +36,37 @@ public class ControleImageSeeder {
     @Inject
     ControleFileServiceImpl fileService;
 
+    @Inject
+    ControleRepository controleRepository;
+
     void onStart(@Observes @Priority(3000) StartupEvent event) {
-        LOG.info("[ControleImageSeeder] iniciando seed de imagens...");
+        long totalControles = controleRepository.count();
 
-        // IDs dos controles conforme import.sql → arquivo em src/main/resources/images/
-        salvarImagem(1L,  "images/xbox-carbon-black.png");
-        salvarImagem(2L,  "images/dualsense-galactic-purple.png");
-        salvarImagem(3L,  "images/switch-pro-smash.png");
-        salvarImagem(4L,  "images/dualsense-midnight-black.png");
-        salvarImagem(5L,  "images/dualsense-cosmic-red.png");
-        salvarImagem(6L,  "images/dualsense-stellar-blue.png");
-        salvarImagem(7L,  "images/dualsense-nova-pink.png");
-        salvarImagem(8L,  "images/dualsense-edge.png");
-        salvarImagem(9L,  "images/dualshock4-glacier-white.png");
-        salvarImagem(10L, "images/xbox-robot-white.png");
-        salvarImagem(11L, "images/xbox-shock-blue.png");
-        salvarImagem(12L, "images/xbox-elite-s2.png");
-        salvarImagem(13L, "images/switch-pro-black.png");
-        salvarImagem(14L, "images/joycon-neon.png");
-        salvarImagem(15L, "images/8bitdo-pro2.png");
+        if (totalControles == 0) {
+            LOG.info("[ControleImageSeeder] nenhum controle cadastrado — aguardando inserção via painel ADM.");
+            return;
+        }
 
-        LOG.info("[ControleImageSeeder] seed concluído.");
+        LOG.infof("[ControleImageSeeder] %d controle(s) encontrado(s). " +
+                  "Para associar imagens, faça upload pelo painel ADM (PATCH /controles/image/upload) " +
+                  "ou adicione chamadas a salvarImagem() neste seeder com os IDs corretos.", totalControles);
+
+        // Exemplo: descomente e ajuste os IDs após criar os controles pelo painel.
+        // salvarImagem(1L, "images/dualsense.png");
+        // salvarImagem(2L, "images/xbox.png");
     }
 
+    /**
+     * Utilitário para associar uma imagem a um controle existente.
+     * Só faz upload se o controle ainda não tiver imagem.
+     */
     private void salvarImagem(Long controleId, String resourcePath) {
         try (InputStream input = Thread.currentThread()
                 .getContextClassLoader()
                 .getResourceAsStream(resourcePath)) {
 
             if (input == null) {
-                LOG.warnf("[ControleImageSeeder] imagem não encontrada no classpath: %s — adicione o arquivo em src/main/resources/%s",
-                        resourcePath, resourcePath);
+                LOG.warnf("[ControleImageSeeder] imagem não encontrada no classpath: %s", resourcePath);
                 return;
             }
 
@@ -73,9 +78,9 @@ public class ControleImageSeeder {
             LOG.infof("[ControleImageSeeder] imagem '%s' associada ao controle %d", nomeArquivo, controleId);
 
         } catch (IOException e) {
-            LOG.warnf(e, "[ControleImageSeeder] falha ao ler imagem: %s", resourcePath);
+            LOG.warnf(e, "[ControleImageSeeder] falha ao ler: %s", resourcePath);
         } catch (Exception e) {
-            LOG.warnf(e, "[ControleImageSeeder] falha ao enviar imagem '%s' para o controle %d", resourcePath, controleId);
+            LOG.warnf(e, "[ControleImageSeeder] falha ao enviar '%s' para controle %d", resourcePath, controleId);
         }
     }
 }
