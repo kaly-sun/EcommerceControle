@@ -61,6 +61,17 @@ services:
       seaweedfs-master:
         condition: service_healthy
 
+  # ── MailHog — servidor de e-mail local para desenvolvimento ──────────────
+  # Captura todos os e-mails enviados pelo Keycloak sem enviá-los de verdade.
+  # Interface web: http://localhost:8025
+  # SMTP (usado pelo Keycloak): localhost:1025
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: presstart-mailhog
+    ports:
+      - "1025:1025"   # SMTP — Keycloak envia os e-mails aqui
+      - "8025:8025"   # Interface web — abra no browser para ler os e-mails
+
 volumes:
   postgres_data:
   seaweedfs_data:

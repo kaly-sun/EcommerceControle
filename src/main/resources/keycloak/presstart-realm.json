@@ -1,12 +1,30 @@
 {
   "realm": "presstart",
   "enabled": true,
+
+  "resetPasswordAllowed": true,
+  "rememberMe": true,
+  "verifyEmail": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+
+  "smtpServer": {
+    "host": "host.docker.internal",
+    "port": "1025",
+    "from": "noreply@presstart.local",
+    "fromDisplayName": "PressTart Store",
+    "ssl": "false",
+    "starttls": "false",
+    "auth": "false"
+  },
+
   "roles": {
     "realm": [
       { "name": "ADM"  },
       { "name": "USER" }
     ]
   },
+
   "clients": [
     {
       "clientId": "presstart-api",
@@ -22,6 +40,7 @@
       "webOrigins": ["*"]
     }
   ],
+
   "users": [
     {
       "username": "admin",
@@ -31,11 +50,7 @@
       "enabled": true,
       "emailVerified": true,
       "credentials": [
-        {
-          "type": "password",
-          "value": "123456",
-          "temporary": false
-        }
+        { "type": "password", "value": "123456", "temporary": false }
       ],
       "realmRoles": ["ADM", "USER"]
     },
@@ -47,11 +62,7 @@
       "enabled": true,
       "emailVerified": true,
       "credentials": [
-        {
-          "type": "password",
-          "value": "123456",
-          "temporary": false
-        }
+        { "type": "password", "value": "123456", "temporary": false }
       ],
       "realmRoles": ["USER"]
     }
