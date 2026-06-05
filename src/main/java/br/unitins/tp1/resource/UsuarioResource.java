@@ -5,16 +5,19 @@ import java.util.List;
 import org.eclipse.microprofile.jwt.JsonWebToken;
 import org.jboss.logging.Logger;
 
+import br.unitins.tp1.dto.PerfilUpdateDTO;
 import br.unitins.tp1.dto.UsuarioDTO;
 import br.unitins.tp1.dto.UsuarioResponseDTO;
 import br.unitins.tp1.model.Usuario;
 import br.unitins.tp1.service.UsuarioService;
+import io.quarkus.security.Authenticated;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -35,6 +38,24 @@ public class UsuarioResource {
 
     @Inject
     UsuarioService service;
+
+    // ── PUT /usuarios/me — atualiza dados do usuário logado ──────────────────
+
+    @PUT
+    @Path("/me")
+    @Authenticated
+    public Response atualizarMeusDados(@Valid PerfilUpdateDTO dto) {
+        LOG.info(">>> [UsuarioResource] PUT /usuarios/me");
+        String login = resolveLogin();
+        return Response.ok(service.updateMeusDados(dto, login)).build();
+    }
+
+    // ── Extrai o login do JWT Keycloak ────────────────────────────────────────
+    private String resolveLogin() {
+        String preferred = jwt.getClaim("preferred_username");
+        if (preferred != null && !preferred.isBlank()) return preferred;
+        return jwt.getSubject();
+    }
 
     // ---------------- CADASTRO PÚBLICO ----------------
 

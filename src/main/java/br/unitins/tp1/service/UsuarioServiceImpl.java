@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.jboss.logging.Logger;
 
+import br.unitins.tp1.dto.PerfilUpdateDTO;
 import br.unitins.tp1.dto.UsuarioDTO;
 import br.unitins.tp1.dto.UsuarioResponseDTO;
 import br.unitins.tp1.exception.ValidationException;
@@ -80,6 +81,28 @@ public class UsuarioServiceImpl implements UsuarioService {
         registerRollbackCompensation(dto.login());
 
         return UsuarioResponseDTO.valueOf(u);
+    }
+
+    @Override
+    @Transactional
+    public UsuarioResponseDTO updateMeusDados(PerfilUpdateDTO dto, String login) {
+        Usuario usuario = repository.findByLogin(login);
+        if (usuario == null) {
+            throw new jakarta.ws.rs.WebApplicationException("Usuário não encontrado.", 404);
+        }
+
+        // Valida senha atual — exceto para usuários com senha marcada como KEYCLOAK_MANAGED
+        String senhaAtualNoBanco = usuario.getSenha();
+        if (senhaAtualNoBanco != null && !senhaAtualNoBanco.equals("KEYCLOAK_MANAGED")) {
+            String hashInformado = hashService.getHashSenha(dto.senhaAtual());
+            if (!hashInformado.equals(senhaAtualNoBanco)) {
+                throw new jakarta.ws.rs.WebApplicationException("Senha atual incorreta.", 401);
+            }
+        }
+
+        usuario.setNome(dto.nome());
+        usuario.setTelefone(dto.telefone());
+        return UsuarioResponseDTO.valueOf(usuario);
     }
 
     /**
