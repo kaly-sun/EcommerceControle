@@ -1,48 +1,63 @@
 @startuml
 
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam defaultFontSize 11
+skinparam linetype ortho
+
+' ==============================
+' BASE
+' ==============================
+
+abstract class DefaultEntity {
+  # id : Long
+}
+
+' ==============================
+' CATÁLOGO DE PRODUTOS
+' ==============================
+
+class Controle {
+  - nome : String
+  - preco : Double
+  - cor : String
+  - estoque : Integer
+  - descricao : String
+  - dataLancamento : LocalDate
+}
+
+class EspecificacaoTecnica {
+  - peso : Double
+  - material : String
+  - autonomiaBateria : Integer
+  - conectividade : String
+  - dimensoes : String
+  - sensoresExtras : String
+}
+
 class Modelo {
-  
   - nome : String
   - versao : String
-  - anoLancamento : Int
+  - anoLancamento : Integer
   - descricao : String
   - codigoReferencia : String
   - ativo : Boolean
 }
 
-class Produto {
-  - id : Int
+class Marca {
   - nome : String
-  - preco : Double
-  - estoque : Int
-  - dataCadastro : LocalDate
-  - ativo : Boolean
-}
-
-class Controle {
-  - descricao : String
-  - conectividade : String
-}
-
-class Cor {
-  - nome : String
-  - descricao : String
+  - paisOrigem : PaisOrigem
+  - anoFundacao : Integer
+  - siteOficial : String
+  - logo : String
 }
 
 class Plataforma {
   - nome : String
   - fabricante : String
   - geracao : String
-  - anoLancamento : Int
-  - tipo : String
-}
-
-class Marca {
-  - nome : String
-  - paisOrigem : String
-  - anoFundacao : Int
-  - siteOficial : String
-  - logoUrl : String
+  - anoLancamento : Integer
+  - tipo : TipoPlataforma
 }
 
 class Categoria {
@@ -50,30 +65,157 @@ class Categoria {
   - descricao : String
 }
 
-class EspecificacaoTecnica {
-  - peso : Double
-  - material : String
-  - autonomia : Int
-  - conectividade : String
-  - dimensoes : String
-  - sensoresExtras : String
-  - resistenciaAgua : String
-  - tempoCarregamento : String
-  - tecnologiaVibracao : String
+class Cor {
+  - nome : String
+  - descricao : String
 }
 
-' =====================
+enum TipoPlataforma {
+  CONSOLE
+  CONSOLE_HIBRIDO
+  PC
+  MOBILE
+  OUTROS
+}
+
+enum PaisOrigem {
+  JAPAO
+  EUA
+  CHINA
+  COREIA_DO_SUL
+  ALEMANHA
+  OUTROS
+}
+
 ' Herança
-Produto <|-- Controle
+DefaultEntity <|-- Controle
+DefaultEntity <|-- EspecificacaoTecnica
+DefaultEntity <|-- Modelo
+DefaultEntity <|-- Marca
+DefaultEntity <|-- Plataforma
+DefaultEntity <|-- Categoria
+DefaultEntity <|-- Cor
 
-' Associações
-Marca "1" --> "*" Controle
-Plataforma "*" --> "*" Controle
-Categoria "* " o-- "*" Controle
-Modelo "1" --> "*" Controle
-Cor "1" <-- "*" Controle
+' Relacionamentos do catálogo
+Controle "*" --> "1" Marca           : fabricada por
+Controle "*" --> "1" Plataforma      : compatível com
+Controle "*" o-- "*" Categoria       : pertence a
+Controle "*" --> "1" Modelo          : baseado em
+Controle "1" *-- "1" EspecificacaoTecnica : possui
 
-' Composição
-Controle "1" *-- "1" EspecificacaoTecnica
+Modelo "*" --> "1" Marca
+Modelo "*" --> "1" Plataforma
+
+Plataforma --> TipoPlataforma
+Marca --> PaisOrigem
+
+' ==============================
+' USUÁRIOS
+' ==============================
+
+class Usuario {
+  - nome : String
+  - login : String
+  - senha : String
+  - email : String
+  - telefone : String
+  - perfil : Perfil
+}
+
+enum Perfil {
+  ADM
+  USER
+}
+
+DefaultEntity <|-- Usuario
+Usuario --> Perfil
+
+' ==============================
+' PEDIDOS E COMPRAS
+' ==============================
+
+class Pedido {
+  - dataCriacao : LocalDateTime
+  - total : BigDecimal
+  - observacao : String
+  - status : StatusCompra
+}
+
+class ItemPedido {
+  - quantidade : Integer
+  - precoUnitario : BigDecimal
+}
+
+class Pagamento {
+  - parcelas : Integer
+  - valorParcela : BigDecimal
+  - metodoPagamento : FormaPagamento
+  - status : StatusPagamento
+  - valor : BigDecimal
+  - codigoPagamento : String
+  - dataCriacao : LocalDateTime
+  - ultimos4 : String
+  - bandeira : String
+}
+
+class EnderecoEntrega {
+  - cep : String
+  - logradouro : String
+  - numero : String
+  - bairro : String
+  - cidade : String
+  - estado : String
+  - complemento : String
+}
+
+class CartaoSalvo {
+  - nomeTitular : String
+  - numeroMascarado : String
+  - ultimos4 : String
+  - validade : String
+  - bandeira : String
+}
+
+enum StatusCompra {
+  CRIADO
+  PAGAMENTO_PENDENTE
+  PAGO
+  ENVIADO
+  ENTREGUE
+  CANCELADO
+}
+
+enum FormaPagamento {
+  PIX
+  CARTAO_CREDITO
+  CARTAO_DEBITO
+  BOLETO
+}
+
+enum StatusPagamento {
+  PENDENTE
+  APROVADO
+  REJEITADO
+}
+
+DefaultEntity <|-- Pedido
+DefaultEntity <|-- ItemPedido
+DefaultEntity <|-- Pagamento
+
+' Relacionamentos de compra
+Usuario "1" --> "*" Pedido            : realiza
+Usuario "1" --> "*" EnderecoEntrega   : possui
+Usuario "1" --> "*" CartaoSalvo       : salva
+
+Pedido "*"   --> "1"    Usuario
+Pedido "*"   --> "0..1" EnderecoEntrega : entregue em
+Pedido "1"   *-- "*"    ItemPedido    : contém
+Pedido "1"   *-- "1"    Pagamento     : pago via
+
+ItemPedido "*" --> "1" Controle       : referencia
+
+Pedido    --> StatusCompra
+Pagamento --> FormaPagamento
+Pagamento --> StatusPagamento
 
 @enduml
